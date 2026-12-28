@@ -1,6 +1,6 @@
 {
   "name": "openotate",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Point at an element in the Astro dev toolbar and hand your coding agent its exact source line",
   "type": "module",
   "license": "MIT",

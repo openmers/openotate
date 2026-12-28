@@ -1,4 +1,6 @@
 packages:
+  # Changesets looks for the package in this list.
+  - .
   - playground
 
 # A version published less than seven days ago is not installed: most hijacked packages are found
