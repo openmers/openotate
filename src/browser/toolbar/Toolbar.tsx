@@ -21,7 +21,7 @@ export function Toolbar() {
       {notes.map((note, index) => (
         <Pin key={note.id} note={note} number={index + 1} />
       ))}
-      {first && <Composer anchor={first} />}
+      {first && <Composer anchor={first} count={picked.length} />}
       <Panel />
     </>
   )

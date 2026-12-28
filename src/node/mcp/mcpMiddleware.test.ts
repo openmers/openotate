@@ -41,7 +41,14 @@ afterEach(async () => {
 })
 
 const add = () =>
-  store.add({ page: "/", viewport: "1x1", comment: "Wider", scope: "element", targets: [] })
+  store.add({
+    page: "/",
+    viewport: "1x1",
+    comment: "Wider",
+    selectedText: null,
+    scope: "element",
+    targets: [],
+  })
 
 test("an agent watches, takes a note and hands it back", async () => {
   const watching = call("watch", { timeoutSeconds: 5 })

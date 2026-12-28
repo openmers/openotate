@@ -2,17 +2,18 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import type { Note } from "../../shared/note.ts"
+import type { NewNote, Note } from "../../shared/note.ts"
 import { NoteStore } from "./NoteStore.ts"
 import { waitForWork } from "./waitForWork.ts"
 
 let dir: string
 let file: string
 const warn = vi.fn()
-const input: Pick<Note, "page" | "viewport" | "comment" | "scope" | "targets"> = {
+const input: Pick<Note, keyof NewNote> = {
   page: "/",
   viewport: "1280x720",
   comment: "Make it wider",
+  selectedText: null,
   scope: "element",
   targets: [
     {

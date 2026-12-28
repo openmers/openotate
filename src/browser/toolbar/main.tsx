@@ -2,6 +2,7 @@ import css from "openotate:toolbar-styles"
 import { defineToolbarApp } from "astro/toolbar"
 import { createRoot } from "react-dom/client"
 import { startPicking } from "./page/startPicking.ts"
+import { unfreeze } from "./stores/freezing.ts"
 import { connectNotes } from "./stores/notes.ts"
 import { Toolbar } from "./Toolbar.tsx"
 
@@ -24,6 +25,7 @@ export default defineToolbarApp({
     app.onToggled(({ state }) => {
       stopPicking()
       stopPicking = state ? startPicking() : () => {}
+      if (!state) unfreeze()
       root.render(state ? <Toolbar /> : null)
     })
   },

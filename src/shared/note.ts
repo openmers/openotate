@@ -33,6 +33,8 @@ export type NewNote = {
   page: string
   viewport: string
   comment: string
+  /** The text the owner had selected. */
+  selectedText: string | null
   /** Whether to change only these elements or the component they are made with. */
   scope: "element" | "component"
   targets: Target[]
@@ -97,6 +99,7 @@ const newNoteShape = {
   page: z.string(),
   viewport: z.string(),
   comment: z.string().trim().min(1).max(10_000),
+  selectedText: z.string().max(1000).nullable(),
   scope: z.enum(["element", "component"]),
   targets: z.array(z.object(targetShape)).min(1).max(50),
 }

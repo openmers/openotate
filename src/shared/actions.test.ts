@@ -8,6 +8,7 @@ const note = (status: Status): Note => ({
   page: "/",
   viewport: "1280x720",
   comment: "Make it wider",
+  selectedText: null,
   scope: "element",
   targets: [],
   status,

@@ -1,4 +1,4 @@
-import { $hovered, $picked, cancelPick, pick } from "../stores/picking.ts"
+import { $hovered, $picked, cancelPick, pick, togglePick } from "../stores/picking.ts"
 import { isToolbar, pageElement } from "./pageElement.ts"
 
 /**
@@ -18,12 +18,16 @@ export function startPicking(): () => void {
   }
 
   on(["pointermove"], (event) => {
-    if ($picked.get().length === 0) $hovered.set(pageElement(event.target))
+    const choosing = $picked.get().length === 0 || event.shiftKey
+    $hovered.set(choosing ? pageElement(event.target) : null)
   })
 
   // The page must not see the press: menus and dialogs already react to it before the click.
   on(["pointerdown", "pointerup", "mousedown", "mouseup"], (event) => {
-    if (!isToolbar(event.target)) event.stopPropagation()
+    if (isToolbar(event.target)) return
+    event.stopPropagation()
+    // Shift+click adds an element; without this it would also select the text in between.
+    if (event.shiftKey) event.preventDefault()
   })
 
   on(["click"], (event) => {
@@ -31,7 +35,9 @@ export function startPicking(): () => void {
     event.preventDefault()
     event.stopPropagation()
     const element = $hovered.get() ?? pageElement(event.target)
-    if (element && $picked.get().length === 0) pick(element)
+    if (!element) return
+    if (event.shiftKey) togglePick(element)
+    else if ($picked.get().length === 0) pick(element)
   })
 
   // A dialog of the page that keeps focus inside would take it away from the note being written.

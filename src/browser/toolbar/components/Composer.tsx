@@ -1,14 +1,16 @@
+import { useStore } from "@nanostores/react"
 import { componentOf } from "../page/describeElement.ts"
 import { sourceOf } from "../page/source.ts"
-import { cancelPick, savePick } from "../stores/picking.ts"
+import { $selectedText, cancelPick, savePick } from "../stores/picking.ts"
 import { ScopeChoice } from "./ScopeChoice.tsx"
 import { TextForm } from "./TextForm.tsx"
 
 const width = 300
-const height = 200
+const height = 260
 
 /** Where a new note is written, next to the element it is about. */
-export function Composer({ anchor }: { anchor: Element }) {
+export function Composer({ anchor, count }: { anchor: Element; count: number }) {
+  const selectedText = useStore($selectedText)
   const component = componentOf(anchor)
   const box = anchor.getBoundingClientRect()
   const below = box.bottom + 8
@@ -22,6 +24,14 @@ export function Composer({ anchor }: { anchor: Element }) {
     >
       <p className="truncate font-mono text-xs text-muted-foreground">
         {sourceOf(anchor) ?? anchor.localName}
+      </p>
+      {selectedText && (
+        <blockquote className="line-clamp-2 border-l-2 pl-2 text-muted-foreground">
+          {selectedText}
+        </blockquote>
+      )}
+      <p className="text-xs text-muted-foreground">
+        {count > 1 ? `${count} elements` : "Shift+click adds more elements"}
       </p>
       <TextForm
         label="What should change here?"

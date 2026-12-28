@@ -1,4 +1,5 @@
 import { useStore } from "@nanostores/react"
+import { $frozen, toggleFrozen } from "../stores/freezing.ts"
 import { $error, $notes, $page, removeNotes } from "../stores/notes.ts"
 import { NoteCard } from "./NoteCard.tsx"
 import { Button } from "./ui/button.tsx"
@@ -7,6 +8,7 @@ import { Button } from "./ui/button.tsx"
 export function Panel() {
   const notes = useStore($notes)
   const page = useStore($page)
+  const frozen = useStore($frozen)
   const error = useStore($error)
   const here = notes.filter((note) => note.page === page)
   const elsewhere = notes.filter((note) => note.page !== page)
@@ -17,7 +19,10 @@ export function Panel() {
       className="pointer-events-auto fixed right-4 bottom-16 flex max-h-[60vh] w-80 flex-col rounded-lg border bg-background shadow-xl"
     >
       <header className="flex h-10 items-center justify-between border-b px-3">
-        <h2 className="font-semibold">Notes</h2>
+        <h2 className="mr-auto font-semibold">Notes</h2>
+        <Button size="xs" variant="ghost" aria-pressed={frozen} onClick={toggleFrozen}>
+          {frozen ? "Play animations" : "Pause animations"}
+        </Button>
         {closed.length > 0 && (
           <Button
             size="xs"
