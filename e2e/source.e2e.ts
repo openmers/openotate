@@ -1,0 +1,27 @@
+import { test } from "@e2e-dev/web"
+import { expect } from "e2e"
+
+test("an element of an .astro file points at that file", async ({ app, screen }) => {
+  await app.open("/")
+  await expect(screen.getByRole("heading", { name: "Second" })).toHaveAttribute(
+    "data-ot-src",
+    /^src\/components\/Card\.astro:5:/,
+  )
+})
+
+test("a shadcn button in an island points at the place it is used", async ({ app, screen }) => {
+  await app.open("/")
+  const button = screen.getByRole("button", { name: /^island/ })
+  await expect(button).toHaveAttribute("data-ot-src", /^src\/components\/Counter\.tsx:7:/)
+  await button.click()
+  await expect(button).toHaveText("island 1")
+  await expect(button).toHaveAttribute("data-ot-src", /^src\/components\/Counter\.tsx:7:/)
+})
+
+test("React that never hydrates points at its source too", async ({ app, screen }) => {
+  await app.open("/")
+  await expect(screen.getByRole("button", { name: /^static/ })).toHaveAttribute(
+    "data-ot-src",
+    /^src\/components\/Counter\.tsx:7:/,
+  )
+})

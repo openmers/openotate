@@ -1,0 +1,22 @@
+---
+import "../global.css"
+import Card from "../components/Card.astro"
+import Counter from "../components/Counter.tsx"
+import { Button } from "../components/ui/button.tsx"
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Playground</title>
+  </head>
+  <body>
+    <main class="p-8">
+      <Card title="First" />
+      <Card title="Second" />
+      <Counter client:load label="island" />
+      <Counter label="static" />
+      <Button size="sm">bare</Button>
+    </main>
+  </body>
+</html>
