@@ -1,0 +1,49 @@
+name: verify
+on:
+  pull_request:
+  # `main` only takes commits that passed here; a slice is pushed first, then the same commit to main
+  push: { branches: [main, "slice-*"] }
+permissions: { contents: read }
+# Same gate as `pnpm verify`, split so the parts run at the same time.
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:packages
+      - run: pnpm verify:static
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # the oldest one Astro 7 runs on, and the one in .nvmrc
+      matrix: { node: [22, 26] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}", cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec e2e-web install chromium --with-deps
+      - run: pnpm test:e2e
+  # The one name the branch rule asks for, so jobs can change without touching the rule.
+  verify:
+    if: always()
+    needs: [checks, test, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.checks.result }}" = success && test "${{ needs.test.result }}" = success && test "${{ needs.e2e.result }}" = success
