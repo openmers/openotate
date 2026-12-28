@@ -2,17 +2,18 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import type { NewNote } from "../../shared/note.ts"
+import type { Note } from "../../shared/note.ts"
 import { NoteStore } from "./NoteStore.ts"
 import { waitForWork } from "./waitForWork.ts"
 
 let dir: string
 let file: string
 const warn = vi.fn()
-const input: NewNote = {
+const input: Pick<Note, "page" | "viewport" | "comment" | "scope" | "targets"> = {
   page: "/",
   viewport: "1280x720",
   comment: "Make it wider",
+  scope: "element",
   targets: [
     {
       tag: "p",
@@ -24,6 +25,10 @@ const input: NewNote = {
       classes: "p-4",
       html: "<p>Hi</p>",
       box: { x: 0, y: 0, width: 10, height: 10 },
+      component: null,
+      island: null,
+      componentFile: null,
+      tailwind: null,
     },
   ],
 }

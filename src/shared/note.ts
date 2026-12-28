@@ -20,19 +20,44 @@ export type Target = {
   classes: string
   html: string
   box: Box
+  component: Component | null
+  /** The island the element is in; React outside an island is plain HTML in the browser. */
+  island: { component: string; directive: string } | null
 }
+
+/** A shadcn component, as its `data-slot`, `data-variant` and `data-size` tell. */
+export type Component = { slot: string; variant: string | null; size: string | null }
 
 /** What the toolbar sends when the owner writes a note. */
 export type NewNote = {
   page: string
   viewport: string
   comment: string
+  /** Whether to change only these elements or the component they are made with. */
+  scope: "element" | "component"
   targets: Target[]
+}
+
+/** What the dev server adds to a target: it can read the site's files. */
+export type Details = {
+  /** The file that defines the shadcn component. */
+  componentFile: string | null
+  tailwind: Tailwind | null
+}
+
+export type Tailwind = {
+  /** The CSS of the element's classes. */
+  css: string
+  /** The theme variables that CSS uses, with their values. */
+  tokens: Record<string, string>
+  /** Classes the theme has a better name for, such as `p-4` for `p-[16px]`. */
+  better: Record<string, string>
 }
 
 export type Message = { from: Actor; text: string; at: string }
 
-export type Note = NewNote & {
+export type Note = Omit<NewNote, "targets"> & {
+  targets: (Target & Details)[]
   id: string
   createdAt: string
   status: Status
@@ -41,7 +66,7 @@ export type Note = NewNote & {
   thread: Message[]
 }
 
-const target: z.ZodType<Target> = z.object({
+const targetShape = {
   tag: z.string(),
   source: z.string().nullable(),
   inside: z.string().nullable(),
@@ -51,19 +76,36 @@ const target: z.ZodType<Target> = z.object({
   classes: z.string().max(5000),
   html: z.string().max(5000),
   box: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
-})
+  component: z
+    .object({ slot: z.string(), variant: z.string().nullable(), size: z.string().nullable() })
+    .nullable(),
+  island: z.object({ component: z.string(), directive: z.string() }).nullable(),
+}
+
+const details = {
+  componentFile: z.string().nullable(),
+  tailwind: z
+    .object({
+      css: z.string(),
+      tokens: z.record(z.string(), z.string()),
+      better: z.record(z.string(), z.string()),
+    })
+    .nullable(),
+}
 
 const newNoteShape = {
   page: z.string(),
   viewport: z.string(),
   comment: z.string().trim().min(1).max(10_000),
-  targets: z.array(target).min(1).max(50),
+  scope: z.enum(["element", "component"]),
+  targets: z.array(z.object(targetShape)).min(1).max(50),
 }
 
 export const newNoteSchema: z.ZodType<NewNote> = z.object(newNoteShape)
 
 export const noteSchema: z.ZodType<Note> = z.object({
   ...newNoteShape,
+  targets: z.array(z.object({ ...targetShape, ...details })),
   id: z.string(),
   createdAt: z.string(),
   status: z.enum(statuses),

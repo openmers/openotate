@@ -19,5 +19,27 @@ export function describeElement(element: Element): Target {
     classes: clip(element.getAttribute("class") ?? "", 2000),
     html: clip(element.outerHTML.replace(/ data-ot-src="[^"]*"/g, ""), 1000),
     box: { x: Math.round(x + scrollX), y: Math.round(y + scrollY), width, height },
+    component: componentOf(element),
+    island: islandOf(element),
+  }
+}
+
+/** The shadcn component that drew the element. */
+export function componentOf(element: Element): Target["component"] {
+  const slot = element.getAttribute("data-slot")
+  if (!slot) return null
+  return {
+    slot,
+    variant: element.getAttribute("data-variant"),
+    size: element.getAttribute("data-size"),
+  }
+}
+
+function islandOf(element: Element): Target["island"] {
+  const island = element.closest("astro-island")
+  if (!island) return null
+  return {
+    component: island.getAttribute("component-url") ?? "",
+    directive: island.getAttribute("client") ?? "",
   }
 }

@@ -2,6 +2,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import { connectToolbar } from "./node/connectToolbar.ts"
+import { detailsReader } from "./node/describe/detailsReader.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
 import { stampPlugin } from "./node/stampPlugin.ts"
 import { NoteStore } from "./node/store/NoteStore.ts"
@@ -15,12 +16,14 @@ const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
  */
 export default function openotate(): AstroIntegration {
   let root = ""
+  let srcDir = ""
   return {
     name: "openotate",
     hooks: {
       "astro:config:setup": ({ addDevToolbarApp, command, config, updateConfig }) => {
         if (command !== "dev") return
         root = fileURLToPath(config.root)
+        srcDir = fileURLToPath(config.srcDir)
         addDevToolbarApp({
           id: "openotate",
           name: "Openotate",
@@ -39,7 +42,11 @@ export default function openotate(): AstroIntegration {
         const store = new NoteStore(path.join(root, ".openotate/notes.json"), (message) =>
           logger.warn(message),
         )
-        connectToolbar(toolbar, store)
+        connectToolbar(
+          toolbar,
+          store,
+          detailsReader(root, srcDir, (message) => logger.warn(message)),
+        )
         server.middlewares.use(
           mcpPath,
           mcpMiddleware(store, (error) => logger.error(String(error))),

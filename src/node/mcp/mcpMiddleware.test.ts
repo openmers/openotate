@@ -40,7 +40,8 @@ afterEach(async () => {
   fs.rmSync(dir, { recursive: true })
 })
 
-const add = () => store.add({ page: "/", viewport: "1x1", comment: "Wider", targets: [] })
+const add = () =>
+  store.add({ page: "/", viewport: "1x1", comment: "Wider", scope: "element", targets: [] })
 
 test("an agent watches, takes a note and hands it back", async () => {
   const watching = call("watch", { timeoutSeconds: 5 })

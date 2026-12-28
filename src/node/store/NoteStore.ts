@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { type ActionName, applyAction } from "../../shared/actions.ts"
-import type { NewNote, Note } from "../../shared/note.ts"
+import type { Note } from "../../shared/note.ts"
 import { readNotes, writeNotes } from "./noteFile.ts"
 
 /** The one place notes live. The toolbar and the agent both read and change them here. */
@@ -25,7 +25,7 @@ export class NoteStore {
     return note
   }
 
-  add(input: NewNote): Note {
+  add(input: Pick<Note, "page" | "viewport" | "comment" | "scope" | "targets">): Note {
     const note: Note = {
       ...input,
       id: randomUUID().slice(0, 8),

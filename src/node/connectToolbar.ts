@@ -1,3 +1,4 @@
+import type { NewNote, Note } from "../shared/note.ts"
 import { type ToServer, type ToToolbar, toServerSchemas } from "../shared/protocol.ts"
 import type { NoteStore } from "./store/NoteStore.ts"
 
@@ -8,23 +9,29 @@ export type ToolbarChannel = {
 }
 
 /** Lets the toolbar change the store, and sends it the notes after every change. */
-export function connectToolbar(toolbar: ToolbarChannel, store: NoteStore): void {
+export function connectToolbar(
+  toolbar: ToolbarChannel,
+  store: NoteStore,
+  addDetails: (targets: NewNote["targets"]) => Promise<Note["targets"]>,
+): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
     toolbar.send(event, payload)
   const sendNotes = () => send("openotate:notes", { notes: store.list() })
 
-  const on = <K extends keyof ToServer>(event: K, handle: (payload: ToServer[K]) => void) =>
-    toolbar.on<unknown>(event, (data) => {
+  const on = <K extends keyof ToServer>(event: K, handle: (payload: ToServer[K]) => unknown) =>
+    toolbar.on<unknown>(event, async (data) => {
       try {
-        handle(toServerSchemas[event].parse(data))
+        await handle(toServerSchemas[event].parse(data))
       } catch (error) {
         send("openotate:error", { message: error instanceof Error ? error.message : String(error) })
       }
     })
 
   on("openotate:hello", sendNotes)
-  on("openotate:add", (note) => void store.add(note))
-  on("openotate:act", ({ id, action, text }) => void store.act(id, action, text))
+  on("openotate:add", async (note) =>
+    store.add({ ...note, targets: await addDetails(note.targets) }),
+  )
+  on("openotate:act", ({ id, action, text }) => store.act(id, action, text))
   on("openotate:remove", ({ ids }) => store.remove(ids))
   store.onChange(sendNotes)
 }
