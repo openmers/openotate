@@ -7,3 +7,9 @@ minimumReleaseAge: 10080
 
 # No package may run code while it is installed.
 onlyBuiltDependencies: []
+
+# Fixed versions their parents do not ask for yet; drop a line once `pnpm audit` is quiet without it.
+overrides:
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0
+  "domutils": ^4.1.0
