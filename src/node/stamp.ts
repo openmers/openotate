@@ -32,7 +32,10 @@ export function stamp(code: string, file: string): { code: string; map: SourceMa
     output.appendLeft((typeArguments ?? name).end, ` data-ot-src=${mark}`)
   }
   if (!output.hasChanged()) return null
-  return { code: output.toString(), map: output.generateMap({ hires: true, source: file }) }
+  // A map names its source relative to the file itself.
+  const source = file.split("/").at(-1) ?? file
+  const map = output.generateMap({ hires: true, source, includeContent: true })
+  return { code: output.toString(), map }
 }
 
 function parseFile(code: string, file: string): unknown {
