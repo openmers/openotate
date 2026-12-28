@@ -36,6 +36,9 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
         </a>
       )}
       <p className="break-words whitespace-pre-wrap">{note.comment}</p>
+      {note.scope === "component" && target?.component && (
+        <p className="text-xs text-muted-foreground">For every {target.component.slot}</p>
+      )}
       {note.thread.map((message) => (
         <p
           key={message.at + message.from}

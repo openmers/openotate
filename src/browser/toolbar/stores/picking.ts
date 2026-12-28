@@ -1,4 +1,5 @@
 import { atom } from "nanostores"
+import type { NewNote } from "../../../shared/note.ts"
 import { describeElement } from "../page/describeElement.ts"
 import { addNote, currentPage } from "./notes.ts"
 
@@ -18,11 +19,12 @@ export function cancelPick(): void {
   $picked.set([])
 }
 
-export function savePick(comment: string): void {
+export function savePick(comment: string, scope: NewNote["scope"]): void {
   addNote({
     page: currentPage(),
     viewport: `${innerWidth}x${innerHeight}`,
     comment,
+    scope,
     targets: $picked.get().map(describeElement),
   })
   cancelPick()

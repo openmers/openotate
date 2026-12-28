@@ -3,13 +3,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
 import { expect } from "e2e"
 
-type Listed = { id: string; comment: string; sources: string[] }
+type Listed = { id: string; comment: string; scope: string; sources: string[] }
 
 test("a note goes to the agent and comes back for review", async ({ app, browser, screen }) => {
   await app.open("/")
   await screen.getByRole("button", { name: "Openotate" }).click()
   await screen.getByRole("button", { name: /^island/ }).click()
   await screen.getByRole("textbox", { name: "What should change here?" }).fill("Make it blue")
+  await screen.getByRole("radio", { name: "Every button" }).check()
   await screen.getByRole("button", { name: "Add note" }).click()
   await expect(screen.getByRole("button", { name: "Note 1, Open: Make it blue" })).toBeVisible()
   // The click chose the button; it must not have pressed it.
@@ -25,6 +26,15 @@ test("a note goes to the agent and comes back for review", async ({ app, browser
   const notes: Listed[] = await call("list", {})
   const note = notes.find(({ comment }) => comment === "Make it blue")
   expect(note?.sources[0]).toMatch(/^src\/components\/Counter\.tsx:7:/)
+
+  expect(note?.scope).toBe("component")
+  expect((await call("get", { id: note?.id })).targets).toMatchObject([
+    {
+      component: { slot: "button", variant: "outline", size: "default" },
+      componentFile: "src/components/ui/button.tsx",
+      island: { component: "/src/components/Counter.tsx", directive: "load" },
+    },
+  ])
 
   await call("acknowledge", { id: note?.id })
   await expect(screen.getByRole("button", { name: /^Note 1, In progress/ })).toBeVisible()
