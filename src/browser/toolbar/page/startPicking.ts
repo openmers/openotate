@@ -65,6 +65,9 @@ export function startPicking(): () => void {
     $hovered.set(next)
   })
 
+  // The new page of a view transition does not have the picked elements.
+  document.addEventListener("astro:after-swap", cancelPick, { signal: listening.signal })
+
   return () => {
     listening.abort()
     $hovered.set(null)

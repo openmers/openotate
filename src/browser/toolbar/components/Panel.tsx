@@ -1,4 +1,7 @@
 import { useStore } from "@nanostores/react"
+import { useState } from "react"
+import type { Note } from "../../../shared/note.ts"
+import { toMarkdown } from "../../../shared/toMarkdown.ts"
 import { $frozen, toggleFrozen } from "../stores/freezing.ts"
 import { $error, $notes, $page, removeNotes } from "../stores/notes.ts"
 import { NoteCard } from "./NoteCard.tsx"
@@ -12,7 +15,10 @@ export function Panel() {
   const error = useStore($error)
   const here = notes.filter((note) => note.page === page)
   const elsewhere = notes.filter((note) => note.page !== page)
-  const closed = notes.filter((note) => note.status === "resolved" || note.status === "dismissed")
+  const isClosed = (note: Note) => note.status === "resolved" || note.status === "dismissed"
+  const closed = notes.filter(isClosed)
+  const open = notes.filter((note) => !isClosed(note))
+  const [copied, setCopied] = useState(false)
   return (
     <aside
       aria-label="Notes"
@@ -20,16 +26,34 @@ export function Panel() {
     >
       <header className="flex h-10 items-center justify-between border-b px-3">
         <h2 className="mr-auto font-semibold">Notes</h2>
-        <Button size="xs" variant="ghost" aria-pressed={frozen} onClick={toggleFrozen}>
-          {frozen ? "Play animations" : "Pause animations"}
+        <Button
+          size="xs"
+          variant="ghost"
+          aria-label={frozen ? "Play animations" : "Pause animations"}
+          onClick={toggleFrozen}
+        >
+          {frozen ? "Play" : "Pause"}
         </Button>
+        {open.length > 0 && (
+          <Button
+            size="xs"
+            variant="ghost"
+            onClick={async () => {
+              await navigator.clipboard.writeText(toMarkdown(open))
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1500)
+            }}
+          >
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        )}
         {closed.length > 0 && (
           <Button
             size="xs"
             variant="ghost"
             onClick={() => removeNotes(closed.map((note) => note.id))}
           >
-            Clear {closed.length} closed
+            Clear closed
           </Button>
         )}
       </header>

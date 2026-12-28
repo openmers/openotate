@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { useState } from "react"
 import { actions } from "../../../shared/actions.ts"
 import type { Note } from "../../../shared/note.ts"
+import { openInEditor } from "../page/openInEditor.ts"
 import { actOnNote, removeNotes } from "../stores/notes.ts"
 import { $openNote } from "../stores/picking.ts"
 import { statusLook } from "./status.ts"
@@ -15,6 +16,7 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
   const open = useStore($openNote) === note.id
   const { label, sign, color } = statusLook[note.status]
   const [target] = note.targets
+  const source = target?.source ?? target?.inside
   return (
     <li
       ref={(card) => {
@@ -26,9 +28,18 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
         <Badge className={cn("text-background", color)}>
           {sign} {label}
         </Badge>
-        <span className="truncate font-mono text-xs text-muted-foreground">
-          {target?.source ?? target?.inside ?? target?.tag}
-        </span>
+        {source ? (
+          <button
+            type="button"
+            title={`Open ${source} in the editor`}
+            onClick={() => openInEditor(source)}
+            className="cursor-pointer truncate font-mono text-xs text-muted-foreground hover:underline"
+          >
+            {source}
+          </button>
+        ) : (
+          <span className="font-mono text-xs text-muted-foreground">{target?.tag}</span>
+        )}
       </div>
       {elsewhere && (
         <a href={note.page} className="text-xs underline">

@@ -24,6 +24,8 @@ export function connectNotes(server: ToolbarServerHelpers): void {
   })
   on("openotate:error", ({ message }) => $error.set(message))
   send("openotate:hello", {})
+  // Also fires for Astro's view transitions, which change the page without loading it.
+  navigation.addEventListener("currententrychange", () => $page.set(currentPage()))
 }
 
 export function currentPage(): string {
