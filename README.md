@@ -8,11 +8,11 @@ Made for one stack: Astro 7, React 19, Tailwind CSS 4 and shadcn/ui.
 
 ## What it marks
 
-| Element | Points at |
-|---|---|
-| HTML in an `.astro` file | the `.astro` file |
-| React in an island (`client:*`) | the `.tsx` file |
-| React without `client:*` | the `.tsx` file |
+| Element                                  | Points at                                 |
+| ---------------------------------------- | ----------------------------------------- |
+| HTML in an `.astro` file                 | the `.astro` file                         |
+| React in an island (`client:*`)          | the `.tsx` file                           |
+| React without `client:*`                 | the `.tsx` file                           |
 | A shadcn component used in a `.tsx` file | the place it is used, not `components/ui` |
 
 A React component used directly in an `.astro` file points at its own file for now. `astro build` output has no trace of Openotate.

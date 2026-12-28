@@ -22,15 +22,15 @@ e2e            browser tests against the playground
 
 ## The gate: `pnpm verify`
 
-| Command | Checks |
-|---|---|
-| `pnpm lint` | Biome; `pnpm format` fixes |
-| `pnpm check:size` | no source file over 250 lines; aim under 150 |
-| `pnpm typecheck` | types |
-| `pnpm build` | the package builds |
-| `pnpm check:production` | a site built with Openotate has no trace of it |
-| `pnpm test` | Vitest unit tests, next to the file they cover |
-| `pnpm test:e2e` | browser tests; they use `dist`, so run `pnpm build` first |
+| Command                 | Checks                                                    |
+| ----------------------- | --------------------------------------------------------- |
+| `pnpm lint`             | Biome; `pnpm format` fixes                                |
+| `pnpm check:size`       | no source file over 250 lines; aim under 150              |
+| `pnpm typecheck`        | types                                                     |
+| `pnpm build`            | the package builds                                        |
+| `pnpm check:production` | a site built with Openotate has no trace of it            |
+| `pnpm test`             | Vitest unit tests, next to the file they cover            |
+| `pnpm test:e2e`         | browser tests; they use `dist`, so run `pnpm build` first |
 
 CI runs the same parts side by side, plus `pnpm check:packages` for known holes in packages. `main` only takes a commit that passed:
 
