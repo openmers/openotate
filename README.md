@@ -6,8 +6,6 @@ Point at an element in the Astro dev toolbar, write a note, and your coding agen
 
 Made for one stack: Astro 7, React 19, Tailwind CSS 4 and shadcn/ui.
 
-> Not on npm yet.
-
 ## Install
 
 ```bash

@@ -6,8 +6,6 @@ Astro dev toolbar'da bir öğeyi seç, notunu yaz; kodlama ajanın o öğenin ta
 
 Tek bir yığın için yapıldı: Astro 7, React 19, Tailwind CSS 4 ve shadcn/ui.
 
-> Henüz npm'de değil.
-
 ## Kurulum
 
 ```bash
