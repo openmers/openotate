@@ -1,5 +1,9 @@
+import { rmSync } from "node:fs"
 import { web } from "@e2e-dev/web"
 import type { E2EConfig } from "e2e"
+
+// Notes of an earlier run would show up in the tests.
+rmSync("playground/.openotate", { recursive: true, force: true })
 
 // No agent steps, so no model or API key. Port 0 gives every run its own playground.
 export default {

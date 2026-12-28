@@ -1,0 +1,38 @@
+import { test } from "@e2e-dev/web"
+import { Client } from "@modelcontextprotocol/sdk/client/index.js"
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
+import { expect } from "e2e"
+
+type Listed = { id: string; comment: string; sources: string[] }
+
+test("a note goes to the agent and comes back for review", async ({ app, browser, screen }) => {
+  await app.open("/")
+  await screen.getByRole("button", { name: "Openotate" }).click()
+  await screen.getByRole("button", { name: /^island/ }).click()
+  await screen.getByRole("textbox", { name: "What should change here?" }).fill("Make it blue")
+  await screen.getByRole("button", { name: "Add note" }).click()
+  await expect(screen.getByRole("button", { name: "Note 1, Open: Make it blue" })).toBeVisible()
+  // The click chose the button; it must not have pressed it.
+  await expect(screen.getByRole("button", { name: /^island/ })).toHaveText("island 0")
+
+  const agent = new Client({ name: "e2e", version: "1" })
+  const url = new URL("/__openotate/mcp", await browser.evaluate(() => location.href))
+  await agent.connect(new StreamableHTTPClientTransport(url))
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const { content } = await agent.callTool({ name, arguments: args })
+    return JSON.parse((content as [{ text: string }])[0].text)
+  }
+  const notes: Listed[] = await call("list", {})
+  const note = notes.find(({ comment }) => comment === "Make it blue")
+  expect(note?.sources[0]).toMatch(/^src\/components\/Counter\.tsx:7:/)
+
+  await call("acknowledge", { id: note?.id })
+  await expect(screen.getByRole("button", { name: /^Note 1, In progress/ })).toBeVisible()
+  await call("feedback", { id: note?.id, text: "It is blue now" })
+  await expect(screen.getByText(/It is blue now/)).toBeVisible()
+  await agent.close()
+
+  await screen.getByRole("button", { name: "Resolve" }).click()
+  await expect(screen.getByRole("button", { name: /^Note 1, Resolved/ })).toBeVisible()
+  await app.screenshot("resolved")
+})
