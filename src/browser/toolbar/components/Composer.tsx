@@ -1,0 +1,31 @@
+import { sourceOf } from "../page/source.ts"
+import { cancelPick, savePick } from "../stores/picking.ts"
+import { TextForm } from "./TextForm.tsx"
+
+const width = 300
+const height = 170
+
+/** Where a new note is written, next to the element it is about. */
+export function Composer({ anchor }: { anchor: Element }) {
+  const box = anchor.getBoundingClientRect()
+  const below = box.bottom + 8
+  const left = Math.max(8, Math.min(box.left, innerWidth - width - 8))
+  const top = Math.max(8, below + height < innerHeight ? below : innerHeight - height - 8)
+  return (
+    <section
+      aria-label="New note"
+      style={{ left, top, width }}
+      className="pointer-events-auto fixed grid gap-2 rounded-lg border bg-background p-3 shadow-xl"
+    >
+      <p className="truncate font-mono text-xs text-muted-foreground">
+        {sourceOf(anchor) ?? anchor.localName}
+      </p>
+      <TextForm
+        label="What should change here?"
+        submit="Add note"
+        onSubmit={savePick}
+        onCancel={cancelPick}
+      />
+    </section>
+  )
+}

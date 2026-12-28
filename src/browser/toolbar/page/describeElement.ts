@@ -1,0 +1,23 @@
+import type { Target } from "../../../shared/note.ts"
+import { selectorFor } from "./selectorFor.ts"
+import { elementsFrom, sourceOf } from "./source.ts"
+
+const clip = (text: string, length: number) =>
+  text.length > length ? `${text.slice(0, length)}…` : text
+
+/** Collects what an agent needs to find the element in the code. */
+export function describeElement(element: Element): Target {
+  const source = sourceOf(element)
+  const { x, y, width, height } = element.getBoundingClientRect()
+  return {
+    tag: element.localName,
+    source,
+    inside: source ? null : (element.closest("[data-ot-src]")?.getAttribute("data-ot-src") ?? null),
+    nth: source ? elementsFrom(source).indexOf(element) : 0,
+    selector: selectorFor(element),
+    text: clip((element.textContent ?? "").replace(/\s+/g, " ").trim(), 200),
+    classes: clip(element.getAttribute("class") ?? "", 2000),
+    html: clip(element.outerHTML.replace(/ data-ot-src="[^"]*"/g, ""), 1000),
+    box: { x: Math.round(x + scrollX), y: Math.round(y + scrollY), width, height },
+  }
+}

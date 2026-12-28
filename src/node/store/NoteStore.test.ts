@@ -17,6 +17,7 @@ const input: NewNote = {
     {
       tag: "p",
       source: "src/pages/index.astro:3:5",
+      inside: null,
       nth: 0,
       selector: "main > p",
       text: "Hi",

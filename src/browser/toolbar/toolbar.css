@@ -1,0 +1,43 @@
+@import "tailwindcss" source(none);
+@source ".";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Sizes are in px: `rem` would follow the font size of the page the toolbar is on. */
+@theme inline {
+  --spacing: 4px;
+  --text-xs: 11px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 13px;
+  --text-base--line-height: 18px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --color-background: oklch(0.17 0.005 285);
+  --color-foreground: oklch(0.95 0 0);
+  --color-card: oklch(0.21 0.006 285);
+  --color-primary: oklch(0.93 0 0);
+  --color-primary-foreground: oklch(0.2 0.005 285);
+  --color-secondary: oklch(0.29 0.006 285);
+  --color-secondary-foreground: oklch(0.95 0 0);
+  --color-muted-foreground: oklch(0.72 0.01 285);
+  --color-accent: oklch(0.29 0.006 285);
+  --color-accent-foreground: oklch(0.95 0 0);
+  --color-destructive: oklch(0.65 0.2 25);
+  --color-border: oklch(1 0 0 / 14%);
+  --color-input: oklch(1 0 0 / 18%);
+  --color-ring: oklch(0.7 0.12 255);
+  --color-pick: oklch(0.65 0.18 255);
+  --color-pending: oklch(0.78 0.14 75);
+  --color-acknowledged: oklch(0.7 0.14 255);
+  --color-feedback: oklch(0.7 0.19 330);
+  --color-resolved: oklch(0.72 0.15 150);
+  --color-dismissed: oklch(0.65 0.01 285);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}

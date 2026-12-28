@@ -11,6 +11,8 @@ export type Target = {
   tag: string
   /** `file:line:column` from the project root; `null` when nothing marked the element. */
   source: string | null
+  /** Source of the nearest marked element around it, when it has no source of its own. */
+  inside: string | null
   /** Position among the elements with the same source: a list renders one line many times. */
   nth: number
   selector: string
@@ -42,6 +44,7 @@ export type Note = NewNote & {
 const target: z.ZodType<Target> = z.object({
   tag: z.string(),
   source: z.string().nullable(),
+  inside: z.string().nullable(),
   nth: z.int().min(0),
   selector: z.string(),
   text: z.string().max(500),

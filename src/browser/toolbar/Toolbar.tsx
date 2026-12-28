@@ -1,0 +1,28 @@
+import { useStore } from "@nanostores/react"
+import { Composer } from "./components/Composer.tsx"
+import { Outline } from "./components/Outline.tsx"
+import { Panel } from "./components/Panel.tsx"
+import { Pin } from "./components/Pin.tsx"
+import { $pageNotes } from "./stores/notes.ts"
+import { $hovered, $picked } from "./stores/picking.ts"
+
+export function Toolbar() {
+  const hovered = useStore($hovered)
+  const picked = useStore($picked)
+  const notes = useStore($pageNotes)
+  const [first] = picked
+  return (
+    <>
+      {hovered && <Outline element={hovered} />}
+      {picked.map((element, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: elements have no id, and are only added at the end
+        <Outline key={index} element={element} />
+      ))}
+      {notes.map((note, index) => (
+        <Pin key={note.id} note={note} number={index + 1} />
+      ))}
+      {first && <Composer anchor={first} />}
+      <Panel />
+    </>
+  )
+}

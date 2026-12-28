@@ -8,6 +8,8 @@ import { stampJsxPlugin } from "./node/stampJsxPlugin.ts"
 import { NoteStore } from "./node/store/NoteStore.ts"
 import { mcpPath } from "./shared/protocol.ts"
 
+const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14l4-4h4"/><path d="m13 13 8 3-3.5 1.5L16 21z"/></svg>`
+
 /**
  * Lets you leave notes on elements of the dev site and gives them to a coding agent over MCP, with
  * the source line of each element. Adds nothing to a build.
@@ -17,9 +19,15 @@ export default function openotate(): AstroIntegration {
   return {
     name: "openotate",
     hooks: {
-      "astro:config:setup": ({ command, config, injectScript, updateConfig }) => {
+      "astro:config:setup": ({ addDevToolbarApp, command, config, injectScript, updateConfig }) => {
         if (command !== "dev") return
         root = fileURLToPath(config.root)
+        addDevToolbarApp({
+          id: "openotate",
+          name: "Openotate",
+          icon,
+          entrypoint: new URL("./toolbar.js", import.meta.url),
+        })
         updateConfig({ vite: { plugins: [stampJsxPlugin(root)] } })
         injectScript("head-inline", `(${keepAstroSource})(${JSON.stringify(root)})`)
       },

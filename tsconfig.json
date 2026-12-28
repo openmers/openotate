@@ -9,11 +9,11 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/browser/toolbar/*"] },
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "declaration": true,
-    "isolatedDeclarations": true
+    "isolatedModules": true
   },
   "include": ["src", "e2e/**/*.ts"]
 }
