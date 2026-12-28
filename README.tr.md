@@ -1,0 +1,68 @@
+# Openotate
+
+[English](README.md)
+
+Astro dev toolbar'da bir öğeyi seç, notunu yaz; kodlama ajanın o öğenin tam kaynak satırını alsın.
+
+Tek bir yığın için yapıldı: Astro 7, React 19, Tailwind CSS 4 ve shadcn/ui.
+
+> Henüz npm'de değil.
+
+## Kurulum
+
+```bash
+npx astro add openotate
+```
+
+ya da elle:
+
+```js
+// astro.config.mjs
+import react from "@astrojs/react"
+import { defineConfig } from "astro/config"
+import openotate from "openotate"
+
+export default defineConfig({ integrations: [react(), openotate()] })
+```
+
+`astro dev` komutunu başlat ve ajanını ekrana yazılan adrese bağla:
+
+```bash
+claude mcp add --transport http openotate http://localhost:4321/__openotate/mcp
+```
+
+Adres, sitenin portunu taşır. Birden çok sitede çalışıyorsan her birine ayrı port ver (Astro ayarında `server: { port }`) ve ajanı proje başına ekle.
+
+## Kullanım
+
+1. Dev toolbar'da Openotate'i aç ve bir öğeye tıkla. ↑ ve ↓ dıştaki ya da içteki öğeyi seçer, Shift+tık öğe ekler.
+2. Neyin değişeceğini yaz, Enter ile kaydet. shadcn bileşeninde yalnız burayı mı yoksa hepsini mi istediğini seçersin.
+3. Ajanına söyle: "Openotate notlarımı izle ve sırayla yap."
+4. Pin, notun durumunu gösterir: ○ açık, ◐ yapılıyor, ◆ incelemeni bekliyor. Yanıt yazarak geri gönder ya da kapat. Notu yalnız sen çözüldü yapabilirsin.
+
+Paneldeki "Pause" CSS animasyonlarını ve videoları durdurur. "Copy", açık notları MCP kullanmayan ajanlar için metin olarak kopyalar. Kaynak satırına tıklayınca dosya editöründe açılır.
+
+## Ajan ne alır?
+
+|          |                                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------------- |
+| Kaynak   | `.astro` ya da `.tsx` dosyasında `dosya:satır:sütun`; `client:*` olmayan React için de              |
+| Bileşen  | shadcn bileşeni, variant ve size değeri, tanımlandığı dosya                                         |
+| Island   | island bileşeni ve `client:*` yönergesi, yoksa boş                                                  |
+| Tailwind | sınıfların CSS'i, içindeki tema token'ları, sabit değerler için daha iyi adlar (`p-[16px]` → `p-4`) |
+| Öğe      | metin, sınıflar, HTML, seçici, seçili metin                                                         |
+
+Bileşen, prop'larını öğesine aktarıyorsa not kullanıldığı yeri gösterir; shadcn bileşenleri böyledir. Aktarmıyorsa bileşenin kendi dosyasındaki öğeyi gösterir.
+
+## Bilmen gerekenler
+
+- `astro build` çıktısında Openotate'ten iz kalmaz.
+- Notlar projendeki `.openotate/` klasöründe durur, git bu klasörü görmez.
+- MCP adresine yalnız bilgisayarındaki programlar ulaşır, web sayfaları ulaşamaz.
+- `w-[13px]` gibi sabit değer taşıyan ilk not yaklaşık iki saniye sürer; Tailwind o sırada sınıflarını karşılaştırır.
+
+MCP araçları ve geliştirme için: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lisans
+
+[MIT](LICENSE)

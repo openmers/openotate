@@ -1,21 +1,76 @@
 # Openotate
 
+[Türkçe](README.tr.md)
+
 Point at an element in the Astro dev toolbar, write a note, and your coding agent gets the exact source line.
 
 Made for one stack: Astro 7, React 19, Tailwind CSS 4 and shadcn/ui.
 
-> Early work, not on npm yet.
+> Not on npm yet.
 
-## What it marks
+## Install
 
-| Element                                | Points at                              |
-| -------------------------------------- | -------------------------------------- |
-| HTML in an `.astro` file               | the `.astro` file                      |
-| React in an island (`client:*`)        | the `.tsx` file                        |
-| React without `client:*`               | the `.tsx` file                        |
-| A component used in either, shadcn too | the place it is used, not its own file |
+```bash
+npx astro add openotate
+```
 
-A component points at the place it is used when it passes its props on to its element, as shadcn components do; otherwise at the element in its own file. `astro build` output has no trace of Openotate.
+or by hand:
+
+```js
+// astro.config.mjs
+import react from "@astrojs/react"
+import { defineConfig } from "astro/config"
+import openotate from "openotate"
+
+export default defineConfig({ integrations: [react(), openotate()] })
+```
+
+Start `astro dev` and connect your agent to the address it prints:
+
+```bash
+claude mcp add --transport http openotate http://localhost:4321/__openotate/mcp
+```
+
+The address has the port of your site. If you work on several sites, give each a port of its own (`server: { port }` in the Astro config) and add the agent per project.
+
+## Use
+
+1. Open Openotate in the dev toolbar and click an element. ↑ and ↓ choose the element around or inside it, Shift+click adds more elements.
+2. Write what should change. Enter saves. On a shadcn component you choose between this one and every one.
+3. Tell your agent: "Watch my Openotate notes and work on them."
+4. The pin shows where a note is: ○ open, ◐ in progress, ◆ to review. Reply to send it back, or resolve it. Only you can resolve a note.
+
+"Pause" in the panel stops CSS animations and videos. "Copy" gives the open notes as text for an agent without MCP. A click on a source line opens it in your editor.
+
+## What the agent gets
+
+|           |                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| Source    | `file:line:column` in the `.astro` or `.tsx` file, also for React without `client:*`                   |
+| Component | the shadcn component, its variant and size, and the file that defines it                               |
+| Island    | the island's component and `client:*` directive, or none                                               |
+| Tailwind  | the CSS of the classes, the theme tokens in it, and better names for fixed values (`p-[16px]` → `p-4`) |
+| Element   | text, classes, HTML, selector, selected text                                                           |
+
+A component points at the place it is used when it passes its props on to its element, as shadcn components do. Otherwise the note points at the element in the component's own file.
+
+## Tools
+
+| Tool          | What it does                                  |
+| ------------- | --------------------------------------------- |
+| `watch`       | waits for notes that need the agent           |
+| `list`, `get` | read notes                                    |
+| `acknowledge` | says work has started                         |
+| `feedback`    | hands a finished note back for review         |
+| `ask`         | asks you a question                           |
+| `dismiss`     | closes a note without a change, with a reason |
+
+## Good to know
+
+- `astro build` output has no trace of Openotate.
+- Notes are in `.openotate/` in your project. Git ignores the folder.
+- Only programs on your computer can reach the MCP address; web pages cannot.
+- The first note on an element with a fixed value such as `w-[13px]` takes about two seconds, while Tailwind compares its classes.
 
 ## Development
 
