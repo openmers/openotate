@@ -1,0 +1,53 @@
+{
+  "name": "openotate",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Point at an element in the Astro dev toolbar and hand your coding agent its exact source line",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:openmers/openotate",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "pnpm build && pnpm --filter playground dev",
+    "format": "biome check --write .",
+    "lint": "biome check .",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:e2e": "e2e run",
+    "check:size": "sh scripts/check-file-size.sh",
+    "check:packages": "pnpm audit --audit-level=high --ignore-registry-errors",
+    "check:production": "sh scripts/check-production.sh",
+    "verify:static": "pnpm lint && pnpm check:size && pnpm typecheck && pnpm build && pnpm check:production",
+    "verify": "pnpm verify:static && pnpm test && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@e2e-dev/web": "^0.17.2",
+    "@types/node": "^26.6.12",
+    "astro": "^7.5.3",
+    "e2e": "^0.26.1",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "magic-string": "^1.5.2",
+    "vite": "^8.4.5"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  }
+}

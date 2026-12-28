@@ -1,0 +1,9 @@
+packages:
+  - playground
+
+# A version published less than seven days ago is not installed: most hijacked packages are found
+# and taken down before that. An urgent fix goes into `minimumReleaseAgeExclude` by name.
+minimumReleaseAge: 10080
+
+# No package may run code while it is installed.
+onlyBuiltDependencies: []

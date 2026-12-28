@@ -1,0 +1,12 @@
+node_modules
+dist
+.astro
+.openotate
+.e2e
+.env*
+graphify-out
+.claude/*
+
+# Planning notes and the tools we compare with stay local
+/YOL-HARITASI.md
+/rakipler/
