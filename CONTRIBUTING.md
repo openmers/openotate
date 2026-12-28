@@ -16,6 +16,7 @@ pnpm exec e2e-web install chromium    # once, for the browser tests
 ```
 src/node       runs in the Astro dev server
 src/browser    runs in the page; no Node.js APIs
+src/shared     used by both: notes, what can happen to them, messages
 playground     an Astro + React + Tailwind + shadcn site to try changes on
 e2e            browser tests against the playground
 ```
@@ -39,6 +40,16 @@ git push origin HEAD:refs/heads/slice-1
 gh run watch --exit-status
 git push origin HEAD:main && git push origin --delete slice-1
 ```
+
+## Release
+
+A change users notice comes with a changeset: `pnpm changeset`. To publish, run `pnpm release:version`, commit, get it to `main`, then push the tag:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+`release.yml` publishes it. npm must know the workflow as a trusted publisher of the package; the first version has to be published by hand, because npm sets that per package.
 
 ## Rules
 

@@ -1,0 +1,19 @@
+name: release
+# Publishes to npm from a `v*` tag. npm trusts this file by name (trusted publishing), so there is
+# no npm token to keep or to lose.
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read, id-token: write }
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, registry-url: "https://registry.npmjs.org" }
+      - run: pnpm install --frozen-lockfile
+      - name: The tag is the version in package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: pnpm verify:static && pnpm test
+      - run: npm publish

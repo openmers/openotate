@@ -1,7 +1,6 @@
 {
   "name": "openotate",
   "version": "0.0.0",
-  "private": true,
   "description": "Point at an element in the Astro dev toolbar and hand your coding agent its exact source line",
   "type": "module",
   "license": "MIT",
@@ -30,11 +29,14 @@
     "check:size": "sh scripts/check-file-size.sh",
     "check:packages": "pnpm audit --audit-level=high --ignore-registry-errors",
     "check:production": "sh scripts/check-production.sh",
-    "verify:static": "pnpm lint && pnpm check:size && pnpm typecheck && pnpm build && pnpm check:production",
-    "verify": "pnpm verify:static && pnpm test && pnpm test:e2e"
+    "verify:static": "pnpm lint && pnpm check:size && pnpm typecheck && pnpm build && pnpm check:package && pnpm check:production",
+    "verify": "pnpm verify:static && pnpm test && pnpm test:e2e",
+    "check:package": "pnpm dlx publint@0.3 --strict",
+    "release:version": "changeset version && pnpm format"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@changesets/cli": "^3.2.0",
     "@e2e-dev/web": "^0.17.2",
     "@nanostores/react": "^2.0.1",
     "@tailwindcss/cli": "^4.3.5",
@@ -66,5 +68,20 @@
     "astro": "^7.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "keywords": [
+    "astro-integration",
+    "withastro",
+    "dev-toolbar",
+    "mcp",
+    "coding-agent",
+    "shadcn",
+    "tailwindcss"
+  ],
+  "homepage": "https://github.com/openmers/openotate#readme",
+  "bugs": "https://github.com/openmers/openotate/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
