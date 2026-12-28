@@ -6,6 +6,8 @@ export default defineConfig([
   {
     entry: { toolbar: "src/browser/toolbar/main.tsx" },
     platform: "browser",
+    // React's Vite plugin rewrites `.js` files outside node_modules, and that needs an island on the page.
+    outExtensions: () => ({ js: ".mjs" }),
     dts: false,
     clean: false,
     minify: true,

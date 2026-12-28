@@ -36,3 +36,12 @@ test("a note goes to the agent and comes back for review", async ({ app, browser
   await expect(screen.getByRole("button", { name: /^Note 1, Resolved/ })).toBeVisible()
   await app.screenshot("resolved")
 })
+
+test("the toolbar works on a page without React", async ({ app, screen }) => {
+  await app.open("/style")
+  await screen.getByRole("button", { name: "Openotate" }).click()
+  await screen.getByRole("heading", { name: "Styled" }).click()
+  await expect(screen.getByRole("region", { name: "New note" })).toContainText(
+    "src/pages/style.astro:11:5",
+  )
+})

@@ -1,10 +1,9 @@
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
-import { keepAstroSource } from "./browser/keepAstroSource.ts"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
-import { stampJsxPlugin } from "./node/stampJsxPlugin.ts"
+import { stampPlugin } from "./node/stampPlugin.ts"
 import { NoteStore } from "./node/store/NoteStore.ts"
 import { mcpPath } from "./shared/protocol.ts"
 
@@ -19,17 +18,22 @@ export default function openotate(): AstroIntegration {
   return {
     name: "openotate",
     hooks: {
-      "astro:config:setup": ({ addDevToolbarApp, command, config, injectScript, updateConfig }) => {
+      "astro:config:setup": ({ addDevToolbarApp, command, config, updateConfig }) => {
         if (command !== "dev") return
         root = fileURLToPath(config.root)
         addDevToolbarApp({
           id: "openotate",
           name: "Openotate",
           icon,
-          entrypoint: new URL("./toolbar.js", import.meta.url),
+          entrypoint: new URL("./toolbar.mjs", import.meta.url),
         })
-        updateConfig({ vite: { plugins: [stampJsxPlugin(root)] } })
-        injectScript("head-inline", `(${keepAstroSource})(${JSON.stringify(root)})`)
+        updateConfig({
+          vite: {
+            plugins: [stampPlugin(root)],
+            // Found only when the toolbar opens, these would reload the page the first time.
+            optimizeDeps: { include: ["react", "react/jsx-runtime", "react-dom/client"] },
+          },
+        })
       },
       "astro:server:setup": ({ server, toolbar, logger }) => {
         const store = new NoteStore(path.join(root, ".openotate/notes.json"), (message) =>
