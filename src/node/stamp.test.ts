@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
-import { stampJsx } from "./stampJsx.ts"
+import { stamp as stampFile } from "./stamp.ts"
 
-const stamp = (code: string) => stampJsx(code, "src/a.tsx")?.code
+const stamp = (code: string, file = "src/a.tsx") => stampFile(code, file)?.code
 
 test("marks an element with the line and column it starts at", () => {
   expect(stamp("const a = (\n  <p>hi</p>\n)")).toBe(
@@ -33,4 +33,15 @@ test("leaves fragments alone", () => {
 
 test("leaves a file that does not parse to the compiler", () => {
   expect(stamp("const a = <p>")).toBeUndefined()
+})
+
+test("marks elements and components of an .astro file, inside expressions too", () => {
+  const code = '---\nconst a = "ğ😀"\n---\n<p>{[1].map(() => <Card />)}</p>'
+  expect(stamp(code, "src/a.astro")).toBe(
+    '---\nconst a = "ğ😀"\n---\n<p data-ot-src="src/a.astro:4:1">{[1].map(() => <Card data-ot-src="src/a.astro:4:19" />)}</p>',
+  )
+})
+
+test("leaves scripts and styles of an .astro file alone, so Astro still processes them", () => {
+  expect(stamp("<script>let a</script><style>p {}</style>", "src/a.astro")).toBeUndefined()
 })

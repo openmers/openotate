@@ -1,8 +1,19 @@
+import { parse } from "@astrojs/compiler-rs"
 import MagicString, { type SourceMap } from "magic-string"
-import { parseSync, Visitor } from "vite"
+import { parseSync } from "vite"
 
 /**
- * Adds `data-ot-src="file:line:column"` to every JSX element of a file.
+ * Tags that stay as they are: React rejects unknown props on a fragment, Astro stops processing a
+ * script that has attributes, and the rest is never on the page to point at.
+ */
+const skipped =
+  /^((.+\.)?Fragment|html|head|title|base|meta|link|script|style|noscript|template|slot)$/
+
+type Node = { type: string; start: number; end: number }
+type OpeningElement = Node & { name: Node; typeArguments: Node | null }
+
+/**
+ * Adds `data-ot-src="file:line:column"` to every element of an `.astro`, `.jsx` or `.tsx` file.
  *
  * The attribute comes first, so a component that spreads its props passes on the place it was used
  * instead of its own markup: `<Button>` in a page points at the page, not at `button.tsx`.
@@ -10,22 +21,33 @@ import { parseSync, Visitor } from "vite"
  * @returns `null` when there is nothing to mark or the file does not parse; the real compiler
  * then reports the error with its own message.
  */
-export function stampJsx(code: string, file: string): { code: string; map: SourceMap } | null {
-  const { program, errors } = parseSync(file, code)
-  if (errors.length > 0) return null
+export function stamp(code: string, file: string): { code: string; map: SourceMap } | null {
+  const tree = parseFile(code, file)
+  if (!tree) return null
 
   const output = new MagicString(code)
-  new Visitor({
-    JSXOpeningElement({ name, start, typeArguments }) {
-      // React rejects unknown props on a fragment.
-      if (/(^|\.)Fragment$/.test(code.slice(name.start, name.end))) return
-      const mark = JSON.stringify(`${file}:${position(code, start)}`)
-      output.appendLeft((typeArguments ?? name).end, ` data-ot-src=${mark}`)
-    },
-  }).visit(program)
-
+  for (const { name, start, typeArguments } of openingElements(tree)) {
+    if (skipped.test(code.slice(name.start, name.end))) continue
+    const mark = JSON.stringify(`${file}:${position(code, start)}`)
+    output.appendLeft((typeArguments ?? name).end, ` data-ot-src=${mark}`)
+  }
   if (!output.hasChanged()) return null
   return { code: output.toString(), map: output.generateMap({ hires: true, source: file }) }
+}
+
+function parseFile(code: string, file: string): unknown {
+  if (file.endsWith(".astro")) {
+    const { ast, diagnostics } = parse(code)
+    return diagnostics.length > 0 ? null : ast
+  }
+  const { program, errors } = parseSync(file, code)
+  return errors.length > 0 ? null : program
+}
+
+function* openingElements(node: unknown): Generator<OpeningElement> {
+  if (typeof node !== "object" || node === null) return
+  if ("type" in node && node.type === "JSXOpeningElement") yield node as OpeningElement
+  for (const child of Object.values(node)) yield* openingElements(child)
 }
 
 function position(code: string, offset: number): string {

@@ -25,3 +25,11 @@ test("React that never hydrates points at its source too", async ({ app, screen 
     /^src\/components\/Counter\.tsx:7:/,
   )
 })
+
+test("a React component used in an .astro file points at that file", async ({ app, screen }) => {
+  await app.open("/")
+  await expect(screen.getByRole("button", { name: "bare" })).toHaveAttribute(
+    "data-ot-src",
+    /^src\/pages\/index\.astro:19:/,
+  )
+})
