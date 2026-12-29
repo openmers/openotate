@@ -19,6 +19,16 @@ test("tells equal tags apart by their text when one is put before them", () => {
   expect(moved(before, after)).toEqual({ "3:1": "3:1", "4:1": "5:1", "5:1": "6:1" })
 })
 
+test("follows an element that is moved past others", () => {
+  const before = page("<p>One</p>", "<p>Two</p>", "<b>Three</b>")
+  expect(moved(before, page("<p>Two</p>", "<b>Three</b>", "<p>One</p>"))).toEqual({
+    "3:1": "3:1",
+    "4:1": "6:1",
+    "5:1": "4:1",
+    "6:1": "5:1",
+  })
+})
+
 test("leaves out an element that was taken out", () => {
   const before = page("<p>One</p>", "<p>Two</p>", "<b>Three</b>")
   expect(moved(before, page("<p>Two</p>", "<b>3</b>"))).toEqual({

@@ -16,7 +16,18 @@ export function movedPlaces(
   const old = elementsOf(file, before)
   const now = elementsOf(file, after)
   if (!old || !now) return null
-  return new Map(pair(old, now, 0).map(([from, to]) => [from.place, to.place]))
+  const pairs = new Map(pair(old, now, 0))
+  // One that went to another place is out of order, so it is still left over.
+  const left = new Set(now)
+  for (const to of pairs.values()) left.delete(to)
+  for (const from of old) {
+    if (pairs.has(from)) continue
+    const to = [...left].find(({ keys }) => keys[0] === from.keys[0])
+    if (!to) continue
+    pairs.set(from, to)
+    left.delete(to)
+  }
+  return new Map([...pairs].map(([from, to]) => [from.place, to.place]))
 }
 
 function elementsOf(file: string, code: string): Element[] | null {
