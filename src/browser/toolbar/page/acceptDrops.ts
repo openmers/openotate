@@ -16,10 +16,33 @@ const elementType = "application/x-openotate-element"
 /** Of a library, or of the site itself. */
 export type DraggedComponent = { library: Library; name: string } | { file: string }
 
-export function dragComponent({ dataTransfer }: DragEvent, component: DraggedComponent): void {
+export function dragComponent(event: DragEvent, component: DraggedComponent): void {
+  const { dataTransfer } = event
   if (!dataTransfer) return
+  dragAlone(event)
   dataTransfer.effectAllowed = "copy"
   dataTransfer.setData(componentType, JSON.stringify(component))
+}
+
+/**
+ * Shows only the dragged part of the toolbar under the pointer. The browser's own picture can have
+ * what is around it as well, so this gives it a copy that stands alone.
+ */
+export function dragAlone({ target, dataTransfer, offsetX, offsetY }: DragEvent): void {
+  if (!(target instanceof HTMLElement)) return
+  const copy = target.cloneNode(true) as HTMLElement
+  const { width, height } = target.getBoundingClientRect()
+  Object.assign(copy.style, {
+    position: "fixed",
+    top: "-1000px",
+    left: "0",
+    width: `${width}px`,
+    height: `${height}px`,
+  })
+  target.parentElement?.append(copy)
+  dataTransfer?.setDragImage(copy, offsetX, offsetY)
+  // The browser takes the picture right after this event.
+  setTimeout(() => copy.remove())
 }
 
 export function dragElement({ dataTransfer }: DragEvent, element: Element): void {

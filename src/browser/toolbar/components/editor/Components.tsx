@@ -98,7 +98,7 @@ function Tile({ title, hint, icon: Icon, component }: TileProps) {
       draggable
       title={hint}
       onDragStart={({ nativeEvent }) => dragComponent(nativeEvent, component)}
-      className="flex h-8 cursor-grab items-center gap-2 rounded-md border bg-card px-2 hover:bg-accent active:cursor-grabbing"
+      className="flex h-8 cursor-grab select-none items-center gap-2 rounded-md border bg-card px-2 hover:bg-accent active:cursor-grabbing"
     >
       <Icon className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="truncate text-xs font-medium">{title}</span>

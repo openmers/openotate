@@ -7,7 +7,7 @@ import {
   GripVerticalIcon,
   Trash2Icon,
 } from "lucide-react"
-import { dragElement } from "../page/acceptDrops.ts"
+import { dragAlone, dragElement } from "../page/acceptDrops.ts"
 import { isBeside } from "../page/dropPlace.ts"
 import { follow } from "../page/follow.ts"
 import { around } from "../page/layers.ts"
@@ -49,7 +49,10 @@ export function MoveBar({ element }: { element: Element }) {
       <span
         draggable
         title={t.dragToMove}
-        onDragStart={({ nativeEvent }) => dragElement(nativeEvent, element)}
+        onDragStart={({ nativeEvent }) => {
+          dragElement(nativeEvent, element)
+          dragAlone(nativeEvent)
+        }}
         className="flex h-6 cursor-grab items-center gap-1 rounded-sm bg-pick pe-1.5 font-mono text-xs whitespace-nowrap text-white active:cursor-grabbing"
       >
         <GripVerticalIcon className="size-3.5" />
