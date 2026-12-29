@@ -85,6 +85,12 @@ export const es: Texts = {
   whichLibrary: "¿Qué componentes quieres usar?",
   libraryLater: "Puedes cambiarla cuando quieras.",
   searchComponents: "Buscar componentes",
+  ownComponents: "De este sitio",
+  putOwn: {
+    before: (f) => `Añade el componente propio del sitio ${f} justo antes de este elemento.`,
+    after: (f) => `Añade el componente propio del sitio ${f} justo después de este elemento.`,
+    inside: (f) => `Añade el componente propio del sitio ${f} dentro de este elemento.`,
+  },
   installed: "Ya en tu sitio",
   dragHelp:
     "Arrastra un componente a su lugar en el sitio y tu agente lo pone ahí. Si tu sitio aún no lo tiene, antes se instala, con tu permiso.",

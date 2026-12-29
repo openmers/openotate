@@ -80,6 +80,12 @@ export const zh: Texts = {
   whichLibrary: "你想使用哪些组件？",
   libraryLater: "随时可以更换。",
   searchComponents: "搜索组件",
+  ownComponents: "本网站的组件",
+  putOwn: {
+    before: (f) => `把网站自己的组件 ${f} 加到这个元素的正前面。`,
+    after: (f) => `把网站自己的组件 ${f} 加到这个元素的正后面。`,
+    inside: (f) => `把网站自己的组件 ${f} 加到这个元素里面。`,
+  },
   installed: "网站中已有",
   dragHelp: "把组件拖到网站中的位置，代理会把它放在那里。网站还没有的组件会在你同意后先安装。",
   sayAboutPage: "这个页面要改什么？",

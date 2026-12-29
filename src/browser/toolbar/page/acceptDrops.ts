@@ -13,7 +13,8 @@ import { isToolbar } from "./pageElement.ts"
 
 const componentType = "application/x-openotate-component"
 const elementType = "application/x-openotate-element"
-export type DraggedComponent = { library: Library; name: string }
+/** Of a library, or of the site itself. */
+export type DraggedComponent = { library: Library; name: string } | { file: string }
 
 export function dragComponent({ dataTransfer }: DragEvent, component: DraggedComponent): void {
   if (!dataTransfer) return
@@ -92,11 +93,15 @@ export function acceptDrops(): void {
   })
 }
 
-function addComponent({ library, name }: DraggedComponent, { element, where }: DropPlace): void {
+function addComponent(component: DraggedComponent, { element, where }: DropPlace): void {
+  const comment =
+    "file" in component
+      ? texts().putOwn[where](component.file)
+      : `${texts().put[where](component.name, libraryNames[component.library])}\n${pageOf(component.library, component.name)}`
   addNote({
     page: currentPage(),
     viewport: `${innerWidth}x${innerHeight}`,
-    comment: `${texts().put[where](name, libraryNames[library])}\n${pageOf(library, name)}`,
+    comment,
     selectedText: null,
     scope: "element",
     targets: [describeElement(element)],

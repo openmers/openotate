@@ -135,6 +135,21 @@ export const isInstalled = (library: Library, name: string, files: readonly stri
   return files.some((file) => end.test(file))
 }
 
+/**
+ * The files of the components the site has itself, by name. What a library put in `ui` is not among
+ * them; something else in there is.
+ */
+export const ownComponents = (files: readonly string[]): { name: string; file: string }[] =>
+  files
+    .filter((file) => {
+      if (!/^src\/components\/.+\.(astro|[jt]sx)$/.test(file)) return false
+      if (/\.(test|spec|stories)\.\w+$/.test(file)) return false
+      const [, part = ""] = /\/ui\/([^/.]+)/.exec(file) ?? []
+      return !Object.hasOwn(known, part)
+    })
+    .map((file) => ({ name: file.replace(/(\/index)?\.\w+$/, "").replace(/^.*\//, ""), file }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+
 export type Item = { name: string; title: string; group: Group; icon: LucideIcon }
 
 /** How a component of a library is shown; one that is new there goes under `other`. */

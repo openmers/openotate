@@ -83,6 +83,12 @@ export const tr: Texts = {
   whichLibrary: "Hangi bileşenleri kullanmak istersin?",
   libraryLater: "İstediğin zaman değiştirebilirsin.",
   searchComponents: "Bileşen ara",
+  ownComponents: "Bu sitenin bileşenleri",
+  putOwn: {
+    before: (f) => `Sitenin kendi bileşeni ${f} dosyasını bu öğenin hemen önüne ekle.`,
+    after: (f) => `Sitenin kendi bileşeni ${f} dosyasını bu öğenin hemen arkasına ekle.`,
+    inside: (f) => `Sitenin kendi bileşeni ${f} dosyasını bu öğenin içine ekle.`,
+  },
   installed: "Sitende kurulu",
   dragHelp:
     "Bileşeni sitede istediğin yere sürükle, ajanın oraya koyar. Sitende olmayanı önce kurar ve bunun için senden onay ister.",

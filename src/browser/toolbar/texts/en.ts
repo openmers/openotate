@@ -82,6 +82,12 @@ export const en = {
   whichLibrary: "Which components do you want to use?",
   libraryLater: "You can switch at any time.",
   searchComponents: "Search components",
+  ownComponents: "Of this site",
+  putOwn: {
+    before: (f: string) => `Add the site's own component ${f} right before this element.`,
+    after: (f: string) => `Add the site's own component ${f} right after this element.`,
+    inside: (f: string) => `Add the site's own component ${f} inside this element.`,
+  },
   installed: "Already in your site",
   dragHelp:
     "Drag a component to its place in the site; your agent puts it there. One that your site does not have yet is installed first, after you agree.",
