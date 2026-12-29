@@ -25,7 +25,7 @@
     "lint": "biome check .",
     "typecheck": "tsc",
     "test": "vitest run",
-    "test:e2e": "e2e run --exclude-tag reloads && e2e run --tag reloads",
+    "test:e2e": "e2e run --exclude-tag reloads --exclude-tag editor && e2e run --tag reloads && e2e run --tag editor",
     "check:size": "sh scripts/check-file-size.sh",
     "check:packages": "pnpm audit --audit-level=high --ignore-registry-errors",
     "check:production": "sh scripts/check-production.sh",

@@ -9,10 +9,18 @@ test("an element of an .astro file points at that file", async ({ app, screen })
   )
 })
 
-test("a shadcn button in an island points at the place it is used", async ({ app, screen }) => {
+test("a shadcn button in an island points at the place it is used", async ({
+  app,
+  browser,
+  screen,
+}) => {
   await app.open("/")
   const button = screen.getByRole("button", { name: /^island/ })
   await expect(button).toHaveAttribute("data-ot-src", /^src\/components\/Counter\.tsx:7:/)
+  // Hydrated: a click counts.
+  await expect
+    .poll(() => browser.evaluate("document.querySelector('astro-island[ssr]') === null"))
+    .toBe(true)
   await button.click()
   await expect(button).toHaveText("island 1")
   await expect(button).toHaveAttribute("data-ot-src", /^src\/components\/Counter\.tsx:7:/)

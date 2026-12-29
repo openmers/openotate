@@ -1,7 +1,11 @@
+import { readFileSync, writeFileSync } from "node:fs"
 import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
 
-test("a component dropped on the site in the editor becomes a note", async ({
+// The editor loads each page twice; next to it the tests that click at once are too early.
+const tags = ["editor"]
+
+test("a component dropped on the site in the editor becomes a note", { tags }, async ({
   app,
   browser,
   screen,
@@ -42,4 +46,36 @@ test("a component dropped on the site in the editor becomes a note", async ({
   await expect(card).toBeVisible()
   await screen.getByRole("button", { name: "Leave the editor" }).click()
   await expect(screen.getByRole("main", { name: "AI editor" })).toBeHidden()
+})
+
+// A file of its own, and only styles that are there: others would reach the pages of the other tests.
+test("an element chosen from the layers is changed in the code", { tags }, async ({
+  app,
+  screen,
+}) => {
+  const file = "playground/src/components/Layers.tsx"
+  const read = () => readFileSync(file, "utf8")
+  await app.open("/layers")
+  await screen.getByRole("button", { name: "Openotate" }).click()
+  const panel = screen.getByRole("complementary", { name: "Notes" })
+  await panel.getByRole("button", { name: "Settings" }).click()
+  await screen.getByRole("checkbox", { name: "AI editor" }).click()
+  await screen.getByRole("button", { name: "Layers", exact: true }).click()
+  const layers = screen.getByRole("complementary", { name: "Layers" })
+  await layers.getByRole("button", { name: "button Choose me" }).click()
+
+  const properties = screen.getByRole("complementary", { name: "Properties" })
+  const code = read()
+  try {
+    await properties.getByRole("combobox", { name: "variant" }).selectOption("outline")
+    await expect.poll(read).toContain('<Button variant="outline">')
+    await properties.getByText("Background").click()
+    await properties.getByRole("button", { name: "primary" }).click()
+    await expect.poll(read).toContain('className="bg-primary" variant="outline"')
+  } finally {
+    writeFileSync(file, code)
+  }
+  await layers.getByRole("button", { name: "a One" }).click()
+  await expect(properties).toContainText("draws 2 elements")
+  await screen.getByRole("button", { name: "Leave the editor" }).click()
 })
