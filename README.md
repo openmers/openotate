@@ -44,9 +44,16 @@ The address has the port of your site. If you work on several sites, give each a
 
 ⚙ in the panel opens the settings:
 
+- **AI editor**: opens the site inside an editor. On the left are the components of [Bejamas UI](https://ui.bejamas.com/components) or [shadcn/ui](https://ui.shadcn.com/docs/components); drag one to its place in the site and it becomes a note for your agent, which installs it and puts it there. The first time, the editor asks which library you want. Beside them are the notes, the pages and the changes; above the site you choose what a click does and how wide the site is.
 - **Claude makes the changes**: Claude Code starts by itself for each new note or reply, and the note comes back for review. It needs the `claude` command and uses your account. It can read and edit files and read pages of sites you link in a note, not run commands, and starts only when the dev server is reachable from your computer alone. Leave it off when an agent already watches your notes, or both will work on them.
 - **Install without asking**: off by default. When a note needs a package or a component, the agent asks, the panel shows the exact command under the note, and it runs when you click Install. Only packages, shadcn and Bejamas components can be asked for. Files you already have stay as they are, except `package.json` and the lockfile. The added files are in 🕘 and can be undone; the package itself stays in `node_modules`. Turn this on to skip the question.
 - **Language**: English, Chinese, Hindi, Spanish, Arabic, French, Bengali or Turkish. The first time, it follows your browser.
+
+To choose the library for everyone who works on the site, so that the editor does not ask:
+
+```js
+openotate({ components: "bejamas" }) // or "shadcn"
+```
 
 ⏸ in the panel stops CSS animations and videos. The copy button gives the open notes as text for an agent without MCP. A click on a source line shows the file at that line, with the other files of the site beside it; from there it opens in your editor. Drag the panel by its title bar to move it.
 
