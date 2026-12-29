@@ -48,6 +48,8 @@ export function startPicking(): () => void {
   on(["keydown"], (event) => {
     if (event.key === "Escape" && $picked.get().length > 0) {
       event.stopPropagation()
+      // Else the browser also closes an open `<dialog>`.
+      event.preventDefault()
       cancelPick()
       return
     }

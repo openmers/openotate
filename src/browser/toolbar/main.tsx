@@ -1,7 +1,9 @@
 import css from "openotate:toolbar-styles"
 import { defineToolbarApp } from "astro/toolbar"
 import { createRoot } from "react-dom/client"
+import { toolbarTag } from "./page/pageElement.ts"
 import { startPicking } from "./page/startPicking.ts"
+import { stayAboveDialogs } from "./page/stayAboveDialogs.ts"
 import { unfreeze } from "./stores/freezing.ts"
 import { keepPicked } from "./stores/keepPicked.ts"
 import { connectNotes } from "./stores/notes.ts"
@@ -29,10 +31,17 @@ export default defineToolbarApp({
       canvas.addEventListener(type, (event) => event.stopPropagation())
     }
 
+    const toolbar = document.querySelector<HTMLElement>(toolbarTag)
+    if (toolbar) stayAboveDialogs(toolbar)
+
     connectNotes(server)
     const root = createRoot(container)
+    let open = false
     let stopPicking = () => {}
     app.onToggled(({ state }) => {
+      // Astro says it again each time the toolbar moves to another place on the page.
+      if (state === open) return
+      open = state
       stopPicking()
       stopPicking = state ? startPicking() : () => {}
       if (!state) unfreeze()

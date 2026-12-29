@@ -21,7 +21,13 @@ export function describeElement(element: Element): NewNote["targets"][number] {
     selector: selectorFor(element),
     text: textOf(element),
     classes: clip(element.getAttribute("class") ?? "", 2000),
-    html: clip(element.outerHTML.replace(/ data-ot-src="[^"]*"/g, ""), 1000),
+    html: clip(
+      element.outerHTML.replace(
+        / data-ot-src="[^"]*"|<astro-dev-toolbar.*?<\/astro-dev-toolbar>/gs,
+        "",
+      ),
+      1000,
+    ),
     box: { x: Math.round(x + scrollX), y: Math.round(y + scrollY), width, height },
     component: componentOf(element),
     island: islandOf(element),

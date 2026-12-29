@@ -1,0 +1,27 @@
+---
+import "../global.css"
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Native dialog</title>
+  </head>
+  <body>
+    <button id="open">Open</button>
+    <!-- The transform would move anything fixed inside the dialog, were it not in the top layer. -->
+    <dialog style="margin: 40px; overflow: hidden; transform: translate(20px, 20px)">
+      <h2>Offer</h2>
+      <form method="dialog"><button>Done</button></form>
+    </dialog>
+    <script>
+      const dialog = document.querySelector("dialog")
+      document.querySelector("#open")?.addEventListener("click", () => dialog?.showModal())
+      // As many pages do: a click outside the box closes it.
+      dialog?.addEventListener("click", ({ clientX, clientY }) => {
+        const box = dialog.getBoundingClientRect()
+        if (clientX > box.right || clientY > box.bottom) dialog.close()
+      })
+    </script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-const toolbarTag = "astro-dev-toolbar"
+export const toolbarTag = "astro-dev-toolbar"
 
 /** Whether an event comes from the dev toolbar, so also from Openotate itself. */
 export const isToolbar = (target: EventTarget | null): boolean =>
