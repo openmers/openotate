@@ -3,11 +3,12 @@ import type { Target } from "../../../shared/note.ts"
 import { describeElement } from "../page/describeElement.ts"
 import { findAgain } from "../page/findAgain.ts"
 import { hasDraft, newNote } from "./drafts.ts"
-import { $frame } from "./editor.ts"
+import { $editing } from "./editing.ts"
+import { $frame, $trying } from "./editor.ts"
 import { currentPage } from "./notes.ts"
-import { $hovered, cancelPick } from "./picking.ts"
+import { $hovered, pick } from "./picking.ts"
 
-/** The element of the site whose layer and properties the editor shows. */
+/** The element of the site whose layer the editor shows. */
 export const $inspected = atom<Element | null>(null)
 /** Goes up when the elements or classes of the site change. */
 export const $siteChanges = atom(0)
@@ -42,10 +43,8 @@ export function connectSite(): void {
   hear<Element | null>("select", (element) => {
     inspect(element)
     element?.scrollIntoView({ block: "nearest", behavior: "smooth" })
-  })
-  hear("restyle", () => {
-    // The place to write a note is in the way of what changes.
-    if (!hasDraft(newNote)) cancelPick()
+    // As a click on the element itself, unless that does something else now.
+    if (element && !hasDraft(newNote) && !$trying.get() && !$editing.get()) pick(element)
   })
   hear<Element | null>("point", (element) => $hovered.set(element))
   inspectAgain()
@@ -74,9 +73,6 @@ export function connectSiteFrame(): void {
 
 export const selectInSite = (element: Element | null): void => {
   tell($frame.get()?.contentWindow, "select", element)
-}
-export const restyleInSite = (): void => {
-  tell($frame.get()?.contentWindow, "restyle")
 }
 export const pointInSite = (element: Element | null): void => {
   tell($frame.get()?.contentWindow, "point", element)

@@ -2,4 +2,4 @@
 "openotate": minor
 ---
 
-Layers and properties in the AI editor: choose an element from a tree of the page, and change its variant, attributes and styles with the names of your own Tailwind theme, written in your code. Agents are told to give what they add the look of that theme.
+Layers in the AI editor: choose an element from a tree of the page and leave a note on it. Notes can be folded, and show the start of the last message until you open the rest. Agents are told to give what they add the look of the site's own theme.

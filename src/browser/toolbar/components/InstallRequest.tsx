@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import type { Install } from "../../../shared/note.ts"
 import { useTexts } from "../stores/language.ts"
 import { answerInstall } from "../stores/notes.ts"
@@ -15,7 +16,14 @@ export function InstallRequest({ id, install }: { id: string; install: Install }
       <p role="status" className="font-medium">
         {t.install[state]}
       </p>
-      <code dir="ltr" className="text-start font-mono text-xs break-all text-muted-foreground">
+      <code
+        dir="ltr"
+        title={command.join(" ")}
+        className={cn(
+          "text-start font-mono text-xs text-muted-foreground",
+          state === "done" ? "truncate" : "break-all",
+        )}
+      >
         {command.join(" ")}
       </code>
       {state === "asked" && (

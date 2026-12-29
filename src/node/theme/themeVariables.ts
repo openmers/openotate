@@ -1,22 +1,25 @@
 import fs from "node:fs"
 import path from "node:path"
 import { normalizePath } from "vite"
-import type { ThemeVariable, Token, VariableEdit } from "../../shared/style.ts"
+import type { ThemeVariable, VariableEdit } from "../../shared/theme.ts"
 import { cssVariables, type Declaration } from "./cssVariables.ts"
 
 type Placed = Declaration & { file: string; code: string }
 
 /** Where the values of the site's theme are written: its colors and `--radius`. */
-export function themeVariables(root: string, srcDir: string, colors: Token[]): ThemeVariable[] {
+export function themeVariables(root: string, srcDir: string): ThemeVariable[] {
   const all = declarationsIn(root, srcDir)
   const values = (variable: string) =>
     all
       .filter(({ name }) => name === variable)
       .map(({ file, block, value }) => ({ file, block, value }))
   const place = (variable: string) => all.findIndex(({ name }) => name === variable)
+  const colors = all.flatMap(({ name, block }) =>
+    block.startsWith("@theme") && name.startsWith("--color-") ? [name.slice(8)] : [],
+  )
   const wanted = [
-    ...colors
-      .map(({ name }) => ({ name, variable: holderOf(`--color-${name}`, all), color: true }))
+    ...[...new Set(colors)]
+      .map((name) => ({ name, variable: holderOf(`--color-${name}`, all), color: true }))
       // As the style sheet has them: shadcn starts with the ones that matter most.
       .sort((a, b) => place(a.variable) - place(b.variable)),
     { name: "radius", variable: "--radius", color: false },

@@ -34,7 +34,10 @@ test("finds the file that defines a shadcn component", async () => {
   expect(await read("", "no-such")).toMatchObject({ componentFile: null })
 })
 
-test("reads the CSS, the tokens and the better names from the site's theme", async () => {
+// Tailwind compares all its classes for the better names, which takes seconds on a busy computer.
+test("reads the CSS, the tokens and the better names from the site's theme", {
+  timeout: 20_000,
+}, async () => {
   const details = await read("bg-brand p-[16px] not-tailwind")
   expect(details?.tailwind?.css).toContain("background-color: var(--color-brand)")
   expect(details?.tailwind?.tokens).toEqual({ "--color-brand": "oklch(0.6 0.2 260)" })

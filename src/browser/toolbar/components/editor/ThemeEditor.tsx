@@ -1,13 +1,13 @@
 import { useStore } from "@nanostores/react"
 import { useEffect, useState } from "react"
-import type { ThemeVariable } from "../../../../shared/style.ts"
+import type { ThemeVariable } from "../../../../shared/theme.ts"
 import { readColor, writeColor } from "../../page/colors.ts"
 import { countingValue, endPreview, previewVariable } from "../../page/previewVariable.ts"
 import { $changes } from "../../stores/changes.ts"
 import { $frame } from "../../stores/editor.ts"
 import { useTexts } from "../../stores/language.ts"
 import { $error, request } from "../../stores/notes.ts"
-import { $theme } from "../../stores/styling.ts"
+import { $theme } from "../../stores/theme.ts"
 import { Swatch, TextRow } from "./rows.tsx"
 
 type Value = ThemeVariable["values"][number]
@@ -19,12 +19,12 @@ export function ThemeEditor() {
   const changes = useStore($changes)
   // biome-ignore lint/correctness/useExhaustiveDependencies: a change, also an undone one, can be about the theme
   useEffect(() => request("openotate:theme", {}), [changes])
-  if (theme === undefined) return <p className="p-3 text-muted-foreground">{t.loading}</p>
-  if (!theme?.variables.length) return <p className="p-3 text-muted-foreground">{t.noTheme}</p>
+  if (!theme) return <p className="p-3 text-muted-foreground">{t.loading}</p>
+  if (theme.length === 0) return <p className="p-3 text-muted-foreground">{t.noTheme}</p>
   return (
     <div className="overflow-y-auto overscroll-contain px-3 pb-3">
       <p className="pb-2 text-xs text-muted-foreground">{t.themeHelp}</p>
-      {theme.variables.map((variable) => (
+      {theme.map((variable) => (
         <VariableRow key={variable.name} variable={variable} />
       ))}
     </div>

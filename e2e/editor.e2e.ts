@@ -48,13 +48,11 @@ test("a component dropped on the site in the editor becomes a note", { tags }, a
   await expect(screen.getByRole("main", { name: "AI editor" })).toBeHidden()
 })
 
-// A file of its own, and only styles that are there: others would reach the pages of the other tests.
-test("an element chosen from the layers is changed in the code", { tags }, async ({
+test("an element chosen from the layers gets a note", { tags }, async ({
   app,
+  browser,
   screen,
 }) => {
-  const file = "playground/src/components/Layers.tsx"
-  const read = () => readFileSync(file, "utf8")
   await app.open("/layers")
   await screen.getByRole("button", { name: "Openotate" }).click()
   const panel = screen.getByRole("complementary", { name: "Notes" })
@@ -63,21 +61,20 @@ test("an element chosen from the layers is changed in the code", { tags }, async
   await screen.getByRole("button", { name: "Layers", exact: true }).click()
   const layers = screen.getByRole("complementary", { name: "Layers" })
   await layers.getByRole("button", { name: "button Choose me" }).click()
+  const site = browser.frameLocator("iframe[name=openotate-site]")
+  await site.getByRole("textbox", { name: "What should change here?" }).fill("Make it round")
+  await site.getByRole("button", { name: "Add note" }).click()
 
-  const properties = screen.getByRole("complementary", { name: "Properties" })
-  const code = read()
-  try {
-    await properties.getByRole("combobox", { name: "variant" }).selectOption("outline")
-    await expect.poll(read).toContain('<Button variant="outline">')
-    await properties.getByText("Background").click()
-    await properties.getByRole("button", { name: "primary" }).click()
-    await expect.poll(read).toContain('className="bg-primary" variant="outline"')
-  } finally {
-    writeFileSync(file, code)
-  }
-  await layers.getByRole("button", { name: "a One" }).click()
-  await expect(properties).toContainText("draws 2 elements")
-  await screen.getByRole("button", { name: "Leave the editor" }).click()
+  await screen.getByRole("button", { name: "Notes", exact: true }).click()
+  const card = panel.getByRole("listitem").filter({ hasText: "Make it round" })
+  await expect(card).toContainText("src/components/Layers.tsx:6:")
+  // Folded away, only what the note says stays.
+  const fold = card.getByRole("button", { name: /Open/ })
+  await fold.click()
+  await expect(card.getByRole("button", { name: "Reply" })).toBeHidden()
+  await expect(card).toContainText("Make it round")
+  await fold.click()
+  await expect(card.getByRole("button", { name: "Reply" })).toBeVisible()
 })
 
 test("a color of the theme is changed in the style sheet and undone", { tags }, async ({

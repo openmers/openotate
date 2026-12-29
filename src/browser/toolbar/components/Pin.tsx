@@ -3,6 +3,7 @@ import type { Note } from "../../../shared/note.ts"
 import { findTarget } from "../page/findTarget.ts"
 import { follow } from "../page/follow.ts"
 import { role } from "../stores/editor.ts"
+import { foldNote } from "../stores/folding.ts"
 import { useTexts } from "../stores/language.ts"
 import { $openNote } from "../stores/picking.ts"
 import { $view } from "../stores/view.ts"
@@ -19,6 +20,7 @@ export function Pin({ note, number }: { note: Note; number: number }) {
       aria-label={t.pin(number, t.status[label], note.comment)}
       onClick={() => {
         $openNote.set(note.id)
+        foldNote(note.id, false)
         if (role === "site") $view.set("notes")
       }}
       ref={(pin) => {

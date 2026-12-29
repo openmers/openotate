@@ -3,14 +3,7 @@ import type { OwnerAction } from "./actions.ts"
 import type { Change } from "./change.ts"
 import { type Library, libraries } from "./library.ts"
 import { type NewNote, type Note, newNoteSchema } from "./note.ts"
-import {
-  type ElementCode,
-  type ElementEdit,
-  elementEditSchema,
-  type Theme,
-  type VariableEdit,
-  variableEditSchema,
-} from "./style.ts"
+import { type ThemeVariable, type VariableEdit, variableEditSchema } from "./theme.ts"
 
 /** Where the agent connects, on the Astro dev server. */
 export const mcpPath = "/__openotate/mcp"
@@ -65,8 +58,6 @@ export type ToServer = {
   /** `null` asks for the library the site is set up with. */
   "openotate:components": { library: Library | null }
   "openotate:theme": Record<string, never>
-  "openotate:inspect": { source: string; slot: string | null }
-  "openotate:change": ElementEdit
   "openotate:setVariable": VariableEdit
 }
 export type ToToolbar = {
@@ -78,10 +69,7 @@ export type ToToolbar = {
   "openotate:files": { files: string[] }
   "openotate:shown": ShownFile
   "openotate:components": { library: Library | null; names: string[] }
-  "openotate:theme": { theme: Theme | null }
-  "openotate:inspected": ElementCode
-  /** `written` is `false` when the change needs an agent. */
-  "openotate:changed": { id: string; written: boolean }
+  "openotate:theme": { variables: ThemeVariable[] }
 }
 
 export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } = {
@@ -103,7 +91,5 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:show": z.object({ file: z.string() }),
   "openotate:components": z.object({ library: z.enum(libraries).nullable() }),
   "openotate:theme": z.object({}),
-  "openotate:inspect": z.object({ source: z.string(), slot: z.string().nullable() }),
-  "openotate:change": elementEditSchema,
   "openotate:setVariable": variableEditSchema,
 }

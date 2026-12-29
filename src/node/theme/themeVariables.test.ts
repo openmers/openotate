@@ -2,7 +2,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, expect, test } from "vitest"
-import type { VariableEdit } from "../../shared/style.ts"
+import type { VariableEdit } from "../../shared/theme.ts"
 import { editVariable, themeVariables } from "./themeVariables.ts"
 
 const css = `@import url("a;b.css");
@@ -27,9 +27,8 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(root, { recursive: true }))
 
 test("finds where the theme has its values", () => {
-  const colors = ["primary", "brand", "gone"].map((name) => ({ name, value: "" }))
   const file = "a.css"
-  expect(themeVariables(root, root, colors)).toEqual([
+  expect(themeVariables(root, root)).toEqual([
     {
       name: "brand",
       variable: "--color-brand",

@@ -8,7 +8,7 @@ import {
   type ToToolbar,
   toServerSchemas,
 } from "../shared/protocol.ts"
-import type { ElementCode, ElementEdit, Theme, VariableEdit } from "../shared/style.ts"
+import type { ThemeVariable, VariableEdit } from "../shared/theme.ts"
 import type { ChangeLog } from "./changes/ChangeLog.ts"
 import type { ClaudeWorker } from "./claude/claudeWorker.ts"
 import type { Installer } from "./install/installer.ts"
@@ -34,12 +34,7 @@ export function connectToolbar(
   undo: (id: string) => void,
   preset: Library | null,
   files: { list: () => string[]; show: (file: string) => Promise<ShownFile> },
-  style: {
-    theme: () => Promise<Theme | null>
-    read: (source: string, slot: string | null) => ElementCode | null
-    edit: (edit: ElementEdit) => boolean
-    setVariable: (edit: VariableEdit) => void
-  },
+  theme: { read: () => ThemeVariable[]; edit: (edit: VariableEdit) => void },
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
     toolbar.send(event, payload)
@@ -79,15 +74,8 @@ export function connectToolbar(
     const names = library ? await componentNames(library) : []
     send("openotate:components", { library, names })
   })
-  on("openotate:theme", async () => send("openotate:theme", { theme: await style.theme() }))
-  on("openotate:inspect", ({ source, slot }) => {
-    const element = style.read(source, slot)
-    if (element) send("openotate:inspected", element)
-  })
-  on("openotate:change", (edit) =>
-    send("openotate:changed", { id: edit.id, written: style.edit(edit) }),
-  )
-  on("openotate:setVariable", (edit) => style.setVariable(edit))
+  on("openotate:theme", () => send("openotate:theme", { variables: theme.read() }))
+  on("openotate:setVariable", (edit) => theme.edit(edit))
   store.onChange(sendNotes)
   claude.onChange(sendClaude)
   log.onChange(sendChanges)

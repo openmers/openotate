@@ -1,4 +1,4 @@
-import type { ThemeVariable } from "../../../shared/style.ts"
+import type { ThemeVariable } from "../../../shared/theme.ts"
 
 type Value = ThemeVariable["values"][number]
 
