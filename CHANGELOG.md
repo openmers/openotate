@@ -1,5 +1,12 @@
 # openotate
 
+## 0.1.3
+
+### Patch Changes
+
+- c3e99fd: - The toolbar works while the page has a `<dialog>` open with `showModal()`: you can leave notes on what is in it.
+  - Kate opens the file at the right line, and is found when it is running.
+
 ## 0.1.2
 
 ### Patch Changes
