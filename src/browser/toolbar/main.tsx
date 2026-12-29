@@ -5,6 +5,7 @@ import { toolbarTag } from "./page/pageElement.ts"
 import { startEditing } from "./page/startEditing.ts"
 import { startPicking } from "./page/startPicking.ts"
 import { stayAboveDialogs } from "./page/stayAboveDialogs.ts"
+import { connectChanges } from "./stores/changes.ts"
 import { connectClaude } from "./stores/claude.ts"
 import { $editing, connectEdits } from "./stores/editing.ts"
 import { unfreeze } from "./stores/freezing.ts"
@@ -38,6 +39,7 @@ export default defineToolbarApp({
     const toolbar = document.querySelector<HTMLElement>(toolbarTag)
     if (toolbar) stayAboveDialogs(toolbar)
 
+    connectChanges(server)
     connectClaude(server)
     connectEdits(server)
     connectNotes(server)

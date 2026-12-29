@@ -40,6 +40,8 @@ The address has the port of your site. If you work on several sites, give each a
 
 "Edit text" in the panel lets you change texts yourself: click one, type, press Enter, and it is written in your code. No agent is needed. When a text is in several places, you choose which one; when the code does not have it as it is on the page, such as a computed price, it becomes a note.
 
+🕘 in the panel shows every change made with "Edit text" and every change an agent made for a note, the newest first. Undo takes back only that one and keeps the others. When the same code changed again since, it changes nothing and says so. The last 100 changes are kept; what you change in your editor is not among them, unless an agent works on a note at that moment.
+
 ⚙ in the panel opens the settings:
 
 - **Claude makes the changes**: Claude Code starts by itself for each new note or reply, and the note comes back for review. It needs the `claude` command and uses your account. It can read and edit files, not run commands, and starts only when the dev server is reachable from your computer alone. Leave it off when an agent already watches your notes, or both will work on them.

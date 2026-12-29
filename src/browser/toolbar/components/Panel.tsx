@@ -2,13 +2,14 @@ import { useStore } from "@nanostores/react"
 import {
   CheckIcon,
   CopyIcon,
+  HistoryIcon,
   PauseIcon,
   PencilIcon,
   PlayIcon,
   SettingsIcon,
   Trash2Icon,
 } from "lucide-react"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import type { Note } from "../../../shared/note.ts"
 import { toMarkdown } from "../../../shared/toMarkdown.ts"
 import { $claude } from "../stores/claude.ts"
@@ -16,6 +17,8 @@ import { $editing, toggleEditing } from "../stores/editing.ts"
 import { $frozen, toggleFrozen } from "../stores/freezing.ts"
 import { useTexts } from "../stores/language.ts"
 import { $error, $notes, $page, $saving, removeNotes } from "../stores/notes.ts"
+import { $view, type View } from "../stores/view.ts"
+import { Changes } from "./Changes.tsx"
 import { EditStatus } from "./EditStatus.tsx"
 import { NoteCard } from "./NoteCard.tsx"
 import { Settings } from "./Settings.tsx"
@@ -27,6 +30,7 @@ export function Panel() {
   const notes = useStore($notes)
   const claude = useStore($claude)
   const page = useStore($page)
+  const view = useStore($view)
   const frozen = useStore($frozen)
   const editing = useStore($editing)
   const error = useStore($error) ?? claude.error
@@ -37,11 +41,10 @@ export function Panel() {
   const closed = notes.filter(isClosed)
   const open = notes.filter((note) => !isClosed(note))
   const [copied, setCopied] = useState(false)
-  const [settings, setSettings] = useState(false)
   return (
     <aside
       aria-label={t.notes}
-      className="pointer-events-auto fixed right-4 bottom-16 flex max-h-[60vh] w-80 flex-col rounded-lg border bg-background shadow-xl"
+      className="pointer-events-auto fixed right-4 bottom-16 flex max-h-[60vh] w-88 flex-col rounded-lg border bg-background shadow-xl"
     >
       <header className="flex h-10 shrink-0 items-center gap-1 border-b px-3">
         <h2 className="me-auto truncate font-semibold">{t.notes}</h2>
@@ -89,18 +92,14 @@ export function Panel() {
             <Trash2Icon />
           </Button>
         )}
-        <Button
-          size="icon-xs"
-          variant={settings ? "default" : "ghost"}
-          aria-label={t.settings}
-          title={t.settings}
-          aria-expanded={settings}
-          onClick={() => setSettings(!settings)}
-        >
+        <ViewButton view="changes" label={t.changes}>
+          <HistoryIcon />
+        </ViewButton>
+        <ViewButton view="settings" label={t.settings}>
           <SettingsIcon />
-        </Button>
+        </ViewButton>
       </header>
-      {settings && <Settings />}
+      {view === "settings" && <Settings />}
       {editing && <EditStatus />}
       {error && (
         <p role="alert" className="border-b px-3 py-2 text-destructive">
@@ -117,7 +116,9 @@ export function Panel() {
           {t.claudeWorks}
         </p>
       )}
-      {notes.length === 0 ? (
+      {view === "changes" ? (
+        <Changes />
+      ) : notes.length === 0 ? (
         !editing && <p className="p-3 text-muted-foreground">{t.empty}</p>
       ) : (
         <ul className="overflow-y-auto overscroll-contain">
@@ -127,5 +128,21 @@ export function Panel() {
         </ul>
       )}
     </aside>
+  )
+}
+
+function ViewButton(props: { view: View; label: string; children: ReactNode }) {
+  const open = useStore($view) === props.view
+  return (
+    <Button
+      size="icon-xs"
+      variant={open ? "default" : "ghost"}
+      aria-label={props.label}
+      title={props.label}
+      aria-expanded={open}
+      onClick={() => $view.set(open ? "notes" : props.view)}
+    >
+      {props.children}
+    </Button>
   )
 }
