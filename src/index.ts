@@ -1,6 +1,10 @@
+import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
+import { ChangeLog } from "./node/changes/ChangeLog.ts"
+import { readSite } from "./node/changes/readSite.ts"
+import { recordAgent } from "./node/changes/recordAgent.ts"
 import { type ClaudeWorker, claudeWorker } from "./node/claude/claudeWorker.ts"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { detailsReader } from "./node/describe/detailsReader.ts"
@@ -22,6 +26,7 @@ const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 export default function openotate(): AstroIntegration {
   let root = ""
   let srcDir = ""
+  let outDir = ""
   let claude: ClaudeWorker | null = null
   return {
     name: "openotate",
@@ -30,6 +35,7 @@ export default function openotate(): AstroIntegration {
         if (command !== "dev") return
         root = fileURLToPath(config.root)
         srcDir = fileURLToPath(config.srcDir)
+        outDir = fileURLToPath(config.outDir)
         addDevToolbarApp({
           id: "openotate",
           name: "Openotate",
@@ -49,15 +55,29 @@ export default function openotate(): AstroIntegration {
           logger.warn(message),
         )
         followCode(root, store, server.watcher, path.join(root, ".openotate/code.json"))
-        claude = claudeWorker(root, store, path.join(root, ".openotate/settings.json"))
-        server.httpServer?.once("close", claude.stop)
+        const log = new ChangeLog(root, path.join(root, ".openotate/changes.json"))
+        const agent = recordAgent(store, log, () => readSite(root, outDir))
+        const worker = claudeWorker(root, store, path.join(root, ".openotate/settings.json"))
+        claude = worker
+        worker.onChange(() => {
+          if (!worker.state().working) agent.record()
+        })
+        server.httpServer?.once("close", worker.stop)
         connectToolbar(
           toolbar,
           store,
           detailsReader(root, srcDir, (message) => logger.warn(message)),
           (source) => openFile(root, source),
-          (edit) => editText(root, srcDir, edit),
-          claude,
+          (edit) =>
+            agent.asOwner(() =>
+              editText(root, srcDir, edit, (file, before, after) => {
+                fs.writeFileSync(path.join(root, file), after)
+                log.add("owner", null, new Map([[file, before]]), new Map([[file, after]]))
+              }),
+            ),
+          worker,
+          log,
+          (id) => agent.asOwner(() => log.undo(id)),
         )
         server.middlewares.use(
           mcpPath,

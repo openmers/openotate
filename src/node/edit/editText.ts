@@ -16,6 +16,8 @@ export function editText(
   root: string,
   srcDir: string,
   { source, before, after, place }: TextEdit,
+  write = (file: string, _before: string, code: string) =>
+    fs.writeFileSync(path.join(root, file), code),
 ): EditResult {
   const places = findPlaces(root, srcDir, before)
   const direct = places.filter(({ file, element }) => element && `${file}:${element}` === source)
@@ -30,8 +32,8 @@ export function editText(
       places: sorted.map((one) => ({ place: one.place, code: lineOf(one) })),
     }
   }
-  const { file, code, start, end, write } = chosen
-  fs.writeFileSync(path.join(root, file), code.slice(0, start) + write(after) + code.slice(end))
+  const { file, code, start, end } = chosen
+  write(file, code, code.slice(0, start) + chosen.write(after) + code.slice(end))
   return { kind: "written" }
 }
 

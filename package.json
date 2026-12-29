@@ -62,6 +62,7 @@
     "@astrojs/compiler-rs": "^0.6.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@tailwindcss/node": "^4.3.5",
+    "diff": "^9.0.0",
     "launch-editor": "^2.14.2",
     "magic-string": "^1.5.2",
     "vite": "^8.4.5",

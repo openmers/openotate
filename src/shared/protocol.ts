@@ -1,5 +1,6 @@
 import { z } from "zod"
 import type { OwnerAction } from "./actions.ts"
+import type { Change } from "./change.ts"
 import { type NewNote, type Note, newNoteSchema } from "./note.ts"
 
 /** Where the agent connects, on the Astro dev server. */
@@ -38,12 +39,14 @@ export type ToServer = {
   "openotate:open": { source: string }
   "openotate:edit": TextEdit
   "openotate:claude": { on: boolean }
+  "openotate:undo": { id: string }
 }
 export type ToToolbar = {
   "openotate:notes": { notes: readonly Note[] }
   "openotate:error": { message: string }
   "openotate:edited": { id: number; result: EditResult }
   "openotate:claude": ClaudeState
+  "openotate:changes": { changes: readonly Change[] }
 }
 
 export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } = {
@@ -58,4 +61,5 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:open": z.object({ source: z.string() }),
   "openotate:edit": textEditSchema,
   "openotate:claude": z.object({ on: z.boolean() }),
+  "openotate:undo": z.object({ id: z.string() }),
 }

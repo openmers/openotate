@@ -6,6 +6,7 @@ import {
   type ToToolbar,
   toServerSchemas,
 } from "../shared/protocol.ts"
+import type { ChangeLog } from "./changes/ChangeLog.ts"
 import type { ClaudeWorker } from "./claude/claudeWorker.ts"
 import type { NoteStore } from "./store/NoteStore.ts"
 
@@ -23,11 +24,14 @@ export function connectToolbar(
   openFile: (source: string) => Promise<never>,
   editText: (edit: TextEdit) => EditResult,
   claude: ClaudeWorker,
+  log: ChangeLog,
+  undo: (id: string) => void,
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
     toolbar.send(event, payload)
   const sendNotes = () => send("openotate:notes", { notes: store.list() })
   const sendClaude = () => send("openotate:claude", claude.state())
+  const sendChanges = () => send("openotate:changes", { changes: log.list() })
 
   const on = <K extends keyof ToServer>(event: K, handle: (payload: ToServer[K]) => unknown) =>
     toolbar.on<unknown>(event, async (data) => {
@@ -41,6 +45,7 @@ export function connectToolbar(
   on("openotate:hello", () => {
     sendNotes()
     sendClaude()
+    sendChanges()
   })
   on("openotate:add", async (note) =>
     store.add({ ...note, targets: await addDetails(note.targets) }),
@@ -50,6 +55,8 @@ export function connectToolbar(
   on("openotate:open", ({ source }) => openFile(source))
   on("openotate:edit", (edit) => send("openotate:edited", { id: edit.id, result: editText(edit) }))
   on("openotate:claude", ({ on }) => claude.turn(on))
+  on("openotate:undo", ({ id }) => undo(id))
   store.onChange(sendNotes)
   claude.onChange(sendClaude)
+  log.onChange(sendChanges)
 }
