@@ -68,6 +68,28 @@ test("an element chosen from the layers gets a note", { tags }, async ({
   await screen.getByRole("button", { name: "Notes", exact: true }).click()
   const card = panel.getByRole("listitem").filter({ hasText: "Make it round" })
   await expect(card).toContainText("src/components/Layers.tsx:6:")
+
+  // A note opened from its pin does not pull the list back when the owner scrolls away from it.
+  await site.getByRole("button", { name: /Make it round/ }).click()
+  const scrolled = await browser.evaluate(async () => {
+    const canvas = document
+      .querySelector("astro-dev-toolbar")
+      ?.shadowRoot?.querySelector('astro-dev-toolbar-app-canvas[data-app-id="openotate"]')
+    const list = canvas?.shadowRoot?.querySelector<HTMLElement>("aside ul")
+    if (!list) throw new Error("No list")
+    while (!list.querySelector("li.bg-card")) await new Promise(requestAnimationFrame)
+    // The padding of the list itself would make it taller than the window.
+    const filler = document.createElement("li")
+    filler.style.height = "3000px"
+    list.append(filler)
+    list.scrollTop = 2000
+    await new Promise((done) => setTimeout(done, 300))
+    const top = list.scrollTop
+    filler.remove()
+    return top
+  })
+  expect(scrolled).toBe(2000)
+
   // Folded away, only what the note says stays.
   const fold = card.getByRole("button", { name: /Open/ })
   await fold.click()

@@ -11,8 +11,8 @@ export const $hovered = atom<Element | null>(null)
 export const $picked = atom<readonly Element[]>([])
 /** The text that was selected when the first element was picked. */
 export const $selectedText = atom<string | null>(null)
-/** The note opened from its pin. */
-export const $openNote = sharedAtom<string | null>("openNote", null)
+/** The note opened from its pin, and when: the same pin can be clicked again. */
+export const $openNote = sharedAtom<{ id: string; at: number } | null>("openNote", null)
 
 export function pick(element: Element): void {
   $selectedText.set(getSelection()?.toString().trim().slice(0, 1000) || null)

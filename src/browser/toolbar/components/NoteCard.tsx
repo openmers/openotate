@@ -1,7 +1,7 @@
 import { useStore } from "@nanostores/react"
 import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { actions } from "../../../shared/actions.ts"
 import type { Message, Note } from "../../../shared/note.ts"
 import { hasDraft } from "../stores/drafts.ts"
@@ -19,7 +19,13 @@ import { Button } from "./ui/button.tsx"
 
 export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }) {
   const t = useTexts()
-  const open = useStore($openNote) === note.id
+  const opened = useStore($openNote)
+  const openedAt = opened?.id === note.id ? opened.at : null
+  const card = useRef<HTMLLIElement>(null)
+  // Only when its pin is clicked: the owner may scroll away from it after that.
+  useEffect(() => {
+    if (openedAt) card.current?.scrollIntoView({ block: "nearest" })
+  }, [openedAt])
   const { label, sign, color } = lookOf(note)
   const [target] = note.targets
   const isClosed = note.status === "resolved" || note.status === "dismissed"
@@ -27,10 +33,8 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
   const source = target?.source ?? target?.inside
   return (
     <li
-      ref={(card) => {
-        if (open) card?.scrollIntoView({ block: "nearest" })
-      }}
-      className={cn("grid grid-cols-1 gap-2 border-b p-3 last:border-b-0", open && "bg-card")}
+      ref={card}
+      className={cn("grid grid-cols-1 gap-2 border-b p-3 last:border-b-0", openedAt && "bg-card")}
     >
       <div className="flex items-center gap-2">
         <button

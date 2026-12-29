@@ -19,7 +19,7 @@ export function Pin({ note, number }: { note: Note; number: number }) {
       type="button"
       aria-label={t.pin(number, t.status[label], note.comment)}
       onClick={() => {
-        $openNote.set(note.id)
+        $openNote.set({ id: note.id, at: Date.now() })
         foldNote(note.id, false)
         if (role === "site") $view.set("notes")
       }}
