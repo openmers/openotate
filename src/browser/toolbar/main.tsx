@@ -6,18 +6,27 @@ import { unfreeze } from "./stores/freezing.ts"
 import { connectNotes } from "./stores/notes.ts"
 import { Toolbar } from "./Toolbar.tsx"
 
+const openKey = "openotate:open"
+
 export default defineToolbarApp({
   init(canvas, app, server) {
     const style = document.createElement("style")
     style.textContent = css
     const container = document.createElement("div")
-    container.className = "dark font-sans text-sm text-foreground"
+    // Over everything on the page, such as an open dialog, and under the bar of the dev toolbar.
+    container.className =
+      "dark relative z-[2000000000] scheme-dark font-sans text-sm text-foreground"
     canvas.append(style, container)
 
     // Shortcuts of the page must not fire while a note is typed. Astro closes the app on Escape.
     canvas.addEventListener("keydown", (event) => {
       if ((event as KeyboardEvent).key !== "Escape") event.stopPropagation()
     })
+
+    // An open dialog of the page closes on a press outside it, and the toolbar is outside.
+    for (const type of ["pointerdown", "mousedown", "touchstart", "click"]) {
+      canvas.addEventListener(type, (event) => event.stopPropagation())
+    }
 
     connectNotes(server)
     const root = createRoot(container)
@@ -26,7 +35,10 @@ export default defineToolbarApp({
       stopPicking()
       stopPicking = state ? startPicking() : () => {}
       if (!state) unfreeze()
+      sessionStorage.setItem(openKey, String(state))
       root.render(state ? <Toolbar /> : null)
     })
+    // An agent that edits an `.astro` file reloads the page.
+    if (sessionStorage.getItem(openKey) === "true") app.toggleState({ state: true })
   },
 })

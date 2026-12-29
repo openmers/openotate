@@ -39,5 +39,6 @@
 @layer base {
   * {
     @apply border-border;
+    scrollbar-width: thin;
   }
 }
