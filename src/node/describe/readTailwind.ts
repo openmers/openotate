@@ -6,8 +6,16 @@ import { findFile } from "./siteFiles.ts"
 
 type Design = Awaited<ReturnType<typeof loadDesignSystem>>
 
-/** Looks the classes up in the site's own Tailwind theme; `null` when the site has none. */
-export async function readTailwind(srcDir: string, classes: string[]): Promise<Tailwind | null> {
+/**
+ * Looks the classes up in the site's own Tailwind theme; `null` when the site has none.
+ *
+ * @param variables CSS variables with their values on the page, which the theme file alone cannot tell.
+ */
+export async function readTailwind(
+  srcDir: string,
+  classes: string[],
+  variables: Record<string, string>,
+): Promise<Tailwind | null> {
   const file = findFile(srcDir, [".css"], (text) => /@import\s+["']tailwindcss["'/]/.test(text))
   if (!file || classes.length === 0) return null
   const theme = fs.readFileSync(file, "utf8")
@@ -17,7 +25,7 @@ export async function readTailwind(srcDir: string, classes: string[]): Promise<T
   const css = rules.filter((rule) => rule !== null).join("")
   const tokens: Record<string, string> = {}
   for (const [, name = ""] of css.matchAll(/var\((--[\w-]+)/g)) {
-    const value = design.resolveThemeValue(name)
+    const value = variables[name] ?? design.resolveThemeValue(name)
     if (value) tokens[name] = value
   }
   const fixed = classes.filter((name, index) => rules[index] && name.includes("["))

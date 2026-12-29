@@ -10,7 +10,7 @@ const skipped =
   /^((.+\.)?Fragment|html|head|title|base|meta|link|script|style|noscript|template|slot)$/
 
 type Node = { type: string; start: number; end: number }
-type OpeningElement = Node & { name: Node; typeArguments: Node | null }
+type OpeningElement = Node & { name: Node; typeArguments: Node | null; attributes: unknown[] }
 
 /**
  * Adds `data-ot-src="file:line:column"` to every element of an `.astro`, `.jsx` or `.tsx` file.
@@ -38,7 +38,8 @@ export function stamp(code: string, file: string): { code: string; map: SourceMa
   return { code: output.toString(), map }
 }
 
-function parseFile(code: string, file: string): unknown {
+/** The syntax tree; `null` when the file does not parse. */
+export function parseFile(code: string, file: string): unknown {
   if (file.endsWith(".astro")) {
     const { ast, diagnostics } = parse(code)
     return diagnostics.length > 0 ? null : ast
@@ -47,13 +48,14 @@ function parseFile(code: string, file: string): unknown {
   return errors.length > 0 ? null : program
 }
 
-function* openingElements(node: unknown): Generator<OpeningElement> {
+export function* openingElements(node: unknown): Generator<OpeningElement> {
   if (typeof node !== "object" || node === null) return
   if ("type" in node && node.type === "JSXOpeningElement") yield node as OpeningElement
   for (const child of Object.values(node)) yield* openingElements(child)
 }
 
-function position(code: string, offset: number): string {
+/** `line:column` of an offset, both from 1. */
+export function position(code: string, offset: number): string {
   const lines = code.slice(0, offset).split("\n")
   return `${lines.length}:${(lines.at(-1)?.length ?? 0) + 1}`
 }

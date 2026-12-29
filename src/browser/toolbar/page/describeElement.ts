@@ -1,12 +1,13 @@
-import type { Target } from "../../../shared/note.ts"
+import type { NewNote, Target } from "../../../shared/note.ts"
 import { selectorFor } from "./selectorFor.ts"
 import { elementsFrom, sourceOf } from "./source.ts"
+import { variablesOf } from "./variablesOf.ts"
 
 const clip = (text: string, length: number) =>
   text.length > length ? `${text.slice(0, length)}…` : text
 
 /** Collects what an agent needs to find the element in the code. */
-export function describeElement(element: Element): Target {
+export function describeElement(element: Element): NewNote["targets"][number] {
   const source = sourceOf(element)
   const { x, y, width, height } = element.getBoundingClientRect()
   return {
@@ -21,6 +22,7 @@ export function describeElement(element: Element): Target {
     box: { x: Math.round(x + scrollX), y: Math.round(y + scrollY), width, height },
     component: componentOf(element),
     island: islandOf(element),
+    variables: variablesOf(element),
   }
 }
 

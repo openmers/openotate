@@ -3,7 +3,7 @@ import { Slot } from "radix-ui"
 import type * as React from "react"
 import { cn } from "@/lib/utils"
 
-const buttonVariants = cva("inline-flex rounded-md", {
+const buttonVariants = cva("inline-flex rounded-lg hover:text-primary", {
   variants: {
     variant: { default: "bg-brand text-white", outline: "border" },
     size: { default: "h-9 px-4", sm: "h-8 px-3" },

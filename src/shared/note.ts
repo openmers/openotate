@@ -25,7 +25,10 @@ export type Target = {
   island: { component: string; directive: string } | null
 }
 
-/** A shadcn component, as its `data-slot`, `data-variant` and `data-size` tell. */
+/**
+ * A shadcn component. `variant` and `size` come from its `data-` attributes or, where it has none, from
+ * the code that uses it; `null` when that code leaves them out.
+ */
 export type Component = { slot: string; variant: string | null; size: string | null }
 
 /** What the toolbar sends when the owner writes a note. */
@@ -37,7 +40,10 @@ export type NewNote = {
   selectedText: string | null
   /** Whether to change only these elements or the component they are made with. */
   scope: "element" | "component"
-  targets: Target[]
+  targets: (Target & {
+    /** The CSS variables in the rules of the element, with their values on the page. */
+    variables: Record<string, string>
+  })[]
 }
 
 /** What the dev server adds to a target: it can read the site's files. */
@@ -101,7 +107,10 @@ const newNoteShape = {
   comment: z.string().trim().min(1).max(10_000),
   selectedText: z.string().max(1000).nullable(),
   scope: z.enum(["element", "component"]),
-  targets: z.array(z.object(targetShape)).min(1).max(50),
+  targets: z
+    .array(z.object({ ...targetShape, variables: z.record(z.string(), z.string()) }))
+    .min(1)
+    .max(50),
 }
 
 export const newNoteSchema: z.ZodType<NewNote> = z.object(newNoteShape)
