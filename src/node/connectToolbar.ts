@@ -1,6 +1,7 @@
 import type { NewNote, Note } from "../shared/note.ts"
 import {
   type EditResult,
+  type ShownFile,
   type TextEdit,
   type ToServer,
   type ToToolbar,
@@ -26,6 +27,7 @@ export function connectToolbar(
   claude: ClaudeWorker,
   log: ChangeLog,
   undo: (id: string) => void,
+  files: { list: () => string[]; show: (file: string) => Promise<ShownFile> },
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
     toolbar.send(event, payload)
@@ -56,6 +58,8 @@ export function connectToolbar(
   on("openotate:edit", (edit) => send("openotate:edited", { id: edit.id, result: editText(edit) }))
   on("openotate:claude", ({ on }) => claude.turn(on))
   on("openotate:undo", ({ id }) => undo(id))
+  on("openotate:files", () => send("openotate:files", { files: files.list() }))
+  on("openotate:show", async ({ file }) => send("openotate:shown", await files.show(file)))
   store.onChange(sendNotes)
   claude.onChange(sendClaude)
   log.onChange(sendChanges)

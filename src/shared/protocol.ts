@@ -30,6 +30,9 @@ export type EditResult =
 /** Whether Claude Code starts on its own for new notes, and how that goes. */
 export type ClaudeState = { on: boolean; working: boolean; error: string | null }
 
+/** A file of the site to look at; `html` is `null` when it is not text or too large. */
+export type ShownFile = { file: string; html: string | null; lines: number }
+
 /** Messages between the toolbar and the dev server, by event name. */
 export type ToServer = {
   "openotate:hello": Record<string, never>
@@ -40,6 +43,8 @@ export type ToServer = {
   "openotate:edit": TextEdit
   "openotate:claude": { on: boolean }
   "openotate:undo": { id: string }
+  "openotate:files": Record<string, never>
+  "openotate:show": { file: string }
 }
 export type ToToolbar = {
   "openotate:notes": { notes: readonly Note[] }
@@ -47,6 +52,8 @@ export type ToToolbar = {
   "openotate:edited": { id: number; result: EditResult }
   "openotate:claude": ClaudeState
   "openotate:changes": { changes: readonly Change[] }
+  "openotate:files": { files: string[] }
+  "openotate:shown": ShownFile
 }
 
 export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } = {
@@ -62,4 +69,6 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:edit": textEditSchema,
   "openotate:claude": z.object({ on: z.boolean() }),
   "openotate:undo": z.object({ id: z.string() }),
+  "openotate:files": z.object({}),
+  "openotate:show": z.object({ file: z.string() }),
 }

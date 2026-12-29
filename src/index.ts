@@ -3,12 +3,13 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import { ChangeLog } from "./node/changes/ChangeLog.ts"
-import { readSite } from "./node/changes/readSite.ts"
 import { recordAgent } from "./node/changes/recordAgent.ts"
 import { type ClaudeWorker, claudeWorker } from "./node/claude/claudeWorker.ts"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { detailsReader } from "./node/describe/detailsReader.ts"
 import { editText } from "./node/edit/editText.ts"
+import { showFile } from "./node/files/showFile.ts"
+import { listFiles, readSite } from "./node/files/siteFiles.ts"
 import { followCode } from "./node/follow/followCode.ts"
 import { isLoopback } from "./node/mcp/isLocalRequest.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
@@ -78,6 +79,10 @@ export default function openotate(): AstroIntegration {
           worker,
           log,
           (id) => agent.asOwner(() => log.undo(id)),
+          {
+            list: () => listFiles(root, outDir),
+            show: (file) => showFile(root, outDir, file),
+          },
         )
         server.middlewares.use(
           mcpPath,

@@ -2,9 +2,9 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, expect, test } from "vitest"
+import { readSite } from "../files/siteFiles.ts"
 import { NoteStore } from "../store/NoteStore.ts"
 import { ChangeLog } from "./ChangeLog.ts"
-import { readSite } from "./readSite.ts"
 import { type AgentRecorder, recordAgent } from "./recordAgent.ts"
 
 let root: string
