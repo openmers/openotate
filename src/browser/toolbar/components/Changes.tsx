@@ -4,8 +4,8 @@ import { ChevronDownIcon, Undo2Icon } from "lucide-react"
 import { useState } from "react"
 import type { Change, FileChange, Hunk } from "../../../shared/change.ts"
 import { $changes, undoChange } from "../stores/changes.ts"
+import { viewFile } from "../stores/files.ts"
 import { $language, useTexts } from "../stores/language.ts"
-import { openInEditor } from "../stores/notes.ts"
 import { Button } from "./ui/button.tsx"
 
 /** Everything that was changed in the code, each with a button to undo only that. */
@@ -81,8 +81,8 @@ function FileDiff({ change, open }: { change: FileChange; open: boolean }) {
     <div dir="ltr" className="grid grid-cols-1 gap-1 font-mono text-xs">
       <button
         type="button"
-        title={t.openInEditor(change.file)}
-        onClick={() => openInEditor(change.file)}
+        title={t.showFile(change.file)}
+        onClick={() => viewFile(change.file)}
         className="cursor-pointer truncate text-start text-muted-foreground hover:underline"
       >
         {change.file}

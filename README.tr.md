@@ -47,7 +47,7 @@ Paneldeki ⚙ ayarları açar:
 - **Değişikliği Claude yapsın**: Her yeni notta ya da yanıtta Claude Code kendiliğinden başlar, not incelemen için geri gelir. `claude` komutu kurulu olmalı, kendi hesabını kullanır. Dosya okuyup düzenleyebilir, komut çalıştıramaz. Yalnızca dev server'a senin bilgisayarından başka yerden ulaşılamıyorsa başlar. Notlarını zaten izleyen bir ajan varsa kapalı bırak, yoksa ikisi de aynı nota çalışır.
 - **Dil**: İngilizce, Çince, Hintçe, İspanyolca, Arapça, Fransızca, Bengalce ya da Türkçe. İlk açılışta tarayıcının diline uyar.
 
-Paneldeki ⏸ CSS animasyonlarını ve videoları durdurur. Kopyala düğmesi, açık notları MCP kullanmayan ajanlar için metin olarak kopyalar. Kaynak satırına tıklayınca dosya editöründe açılır. Paneli başlığından sürükleyip taşıyabilirsin.
+Paneldeki ⏸ CSS animasyonlarını ve videoları durdurur. Kopyala düğmesi, açık notları MCP kullanmayan ajanlar için metin olarak kopyalar. Kaynak satırına tıklayınca dosya o satırda açılır, yanında sitenin öbür dosyaları durur; oradan editöründe de açabilirsin. Paneli başlığından sürükleyip taşıyabilirsin.
 
 ## Ajan ne alır?
 

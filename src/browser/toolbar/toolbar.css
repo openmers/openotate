@@ -44,3 +44,31 @@
     scrollbar-width: thin;
   }
 }
+
+/* What Shiki makes: one `.line` for each line of a file. */
+@layer components {
+  .code pre {
+    width: max-content;
+    min-width: 100%;
+    counter-reset: line;
+    line-height: 20px;
+  }
+  .code .line {
+    display: inline-block;
+    min-width: 100%;
+    padding-inline-end: 16px;
+  }
+  .code .line::before {
+    display: inline-block;
+    width: 48px;
+    margin-inline-end: 20px;
+    color: var(--color-dismissed);
+    text-align: end;
+    content: counter(line);
+    counter-increment: line;
+    user-select: none;
+  }
+  .code .line[data-marked] {
+    background: --alpha(var(--color-pick) / 25%);
+  }
+}

@@ -1,8 +1,10 @@
 import { useStore } from "@nanostores/react"
 import { Composer } from "./components/Composer.tsx"
+import { FileViewer } from "./components/FileViewer.tsx"
 import { Outline } from "./components/Outline.tsx"
 import { Panel } from "./components/Panel.tsx"
 import { Pin } from "./components/Pin.tsx"
+import { $viewed } from "./stores/files.ts"
 import { $pageNotes } from "./stores/notes.ts"
 import { $hovered, $picked } from "./stores/picking.ts"
 
@@ -10,6 +12,7 @@ export function Toolbar() {
   const hovered = useStore($hovered)
   const picked = useStore($picked)
   const notes = useStore($pageNotes)
+  const viewed = useStore($viewed)
   const [first] = picked
   return (
     <>
@@ -23,6 +26,7 @@ export function Toolbar() {
       ))}
       {first && <Composer anchor={first} count={picked.length} />}
       <Panel />
+      {viewed && <FileViewer {...viewed} />}
     </>
   )
 }

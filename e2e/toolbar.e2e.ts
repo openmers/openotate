@@ -19,14 +19,33 @@ test("the toolbar is still open after a reload, and closed when it was closed", 
   await expect(panel).toBeHidden()
 })
 
-test("the panel says so when no editor opens", async ({ app, screen }) => {
+test("a source line opens in the viewer, which says so when no editor opens", async ({
+  app,
+  browser,
+  screen,
+}) => {
   await app.open("/two")
   await screen.getByRole("button", { name: "Openotate" }).click()
   await screen.getByRole("heading", { name: "Page two" }).click()
   await screen.getByRole("textbox", { name: "What should change here?" }).fill("Smaller")
   await screen.getByRole("button", { name: "Add note" }).click()
   await screen.getByRole("button", { name: /^src\/pages\/two\.astro:/ }).click()
-  await expect(screen.getByRole("alert")).toContainText("Could not open src/pages/two.astro")
+
+  // The code of the file, at the line of the element.
+  const viewer = screen.getByRole("dialog", { name: "src/pages/two.astro" })
+  await expect(viewer.getByText(/^\d+ lines$/)).toBeVisible()
+  await expect(browser.locator("[data-marked]")).toContainText("Page two")
+  await viewer.getByRole("button", { name: "Open src/pages/two.astro in the editor" }).click()
+  await expect(viewer.getByRole("alert")).toContainText("Could not open src/pages/two.astro")
+
+  await viewer.getByRole("searchbox", { name: "Search files" }).fill("pages one")
+  await viewer.getByRole("button", { name: "src/pages/one.astro" }).click()
+  await expect(
+    screen.getByRole("dialog", { name: "src/pages/one.astro" }).getByText("17 lines"),
+  ).toBeVisible()
+  await browser.keyboard.press("Escape")
+  await expect(screen.getByRole("dialog")).toBeHidden()
+  await expect(screen.getByRole("complementary", { name: "Notes" })).toBeVisible()
 })
 
 test("a note and a reply being written are still there after a reload", async ({

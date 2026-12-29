@@ -47,7 +47,7 @@ The address has the port of your site. If you work on several sites, give each a
 - **Claude makes the changes**: Claude Code starts by itself for each new note or reply, and the note comes back for review. It needs the `claude` command and uses your account. It can read and edit files, not run commands, and starts only when the dev server is reachable from your computer alone. Leave it off when an agent already watches your notes, or both will work on them.
 - **Language**: English, Chinese, Hindi, Spanish, Arabic, French, Bengali or Turkish. The first time, it follows your browser.
 
-⏸ in the panel stops CSS animations and videos. The copy button gives the open notes as text for an agent without MCP. A click on a source line opens it in your editor. Drag the panel by its title bar to move it.
+⏸ in the panel stops CSS animations and videos. The copy button gives the open notes as text for an agent without MCP. A click on a source line shows the file at that line, with the other files of the site beside it; from there it opens in your editor. Drag the panel by its title bar to move it.
 
 ## What the agent gets
 

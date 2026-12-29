@@ -4,8 +4,9 @@ import { useState } from "react"
 import { actions } from "../../../shared/actions.ts"
 import type { Note } from "../../../shared/note.ts"
 import { hasDraft } from "../stores/drafts.ts"
+import { viewFile } from "../stores/files.ts"
 import { useTexts } from "../stores/language.ts"
-import { actOnNote, openInEditor, removeNotes } from "../stores/notes.ts"
+import { actOnNote, removeNotes } from "../stores/notes.ts"
 import { $openNote } from "../stores/picking.ts"
 import { isQuestion, lookOf } from "./status.ts"
 import { TextForm } from "./TextForm.tsx"
@@ -34,8 +35,8 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
           <button
             type="button"
             dir="ltr"
-            title={t.openInEditor(source)}
-            onClick={() => openInEditor(source)}
+            title={t.showFile(source)}
+            onClick={() => viewFile(source)}
             className="cursor-pointer truncate font-mono text-xs text-muted-foreground hover:underline"
           >
             {source}

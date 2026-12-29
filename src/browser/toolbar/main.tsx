@@ -8,6 +8,7 @@ import { stayAboveDialogs } from "./page/stayAboveDialogs.ts"
 import { connectChanges } from "./stores/changes.ts"
 import { connectClaude } from "./stores/claude.ts"
 import { $editing, connectEdits } from "./stores/editing.ts"
+import { closeViewer, connectFiles } from "./stores/files.ts"
 import { unfreeze } from "./stores/freezing.ts"
 import { keepPicked } from "./stores/keepPicked.ts"
 import { $language } from "./stores/language.ts"
@@ -42,6 +43,7 @@ export default defineToolbarApp({
     connectChanges(server)
     connectClaude(server)
     connectEdits(server)
+    connectFiles(server)
     connectNotes(server)
     $language.subscribe((language) => {
       container.lang = language
@@ -59,7 +61,10 @@ export default defineToolbarApp({
       if (state === open) return
       open = state
       answerPointer()
-      if (!state) unfreeze()
+      if (!state) {
+        unfreeze()
+        closeViewer()
+      }
       sessionStorage.setItem(openKey, String(state))
       root.render(state ? <Toolbar /> : null)
     })
