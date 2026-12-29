@@ -44,7 +44,8 @@ Paneldeki 🕘 "Metni düzenle" ile yaptığın ve ajanın notlar için yaptığ
 
 Paneldeki ⚙ ayarları açar:
 
-- **Değişikliği Claude yapsın**: Her yeni notta ya da yanıtta Claude Code kendiliğinden başlar, not incelemen için geri gelir. `claude` komutu kurulu olmalı, kendi hesabını kullanır. Dosya okuyup düzenleyebilir, komut çalıştıramaz. Yalnızca dev server'a senin bilgisayarından başka yerden ulaşılamıyorsa başlar. Notlarını zaten izleyen bir ajan varsa kapalı bırak, yoksa ikisi de aynı nota çalışır.
+- **Değişikliği Claude yapsın**: Her yeni notta ya da yanıtta Claude Code kendiliğinden başlar, not incelemen için geri gelir. `claude` komutu kurulu olmalı, kendi hesabını kullanır. Dosya okuyup düzenleyebilir, nota linkini koyduğun sitelerin sayfalarını okuyabilir, komut çalıştıramaz. Yalnızca dev server'a senin bilgisayarından başka yerden ulaşılamıyorsa başlar. Notlarını zaten izleyen bir ajan varsa kapalı bırak, yoksa ikisi de aynı nota çalışır.
+- **Kurulumları sormadan yap**: Başta kapalıdır. Not için paket ya da bileşen gerekiyorsa ajan ister, panel komutu notun altında aynen gösterir, "Kur"a basınca çalışır. Yalnız paket, shadcn ve Bejamas bileşeni istenebilir. `package.json` ve lockfile dışında, var olan dosyaların değişmez. Eklenen dosyalar 🕘 listesinde görünür ve geri alınabilir; paketin kendisi `node_modules` içinde kalır. Soru istemiyorsan bunu aç.
 - **Dil**: İngilizce, Çince, Hintçe, İspanyolca, Arapça, Fransızca, Bengalce ya da Türkçe. İlk açılışta tarayıcının diline uyar.
 
 Paneldeki ⏸ CSS animasyonlarını ve videoları durdurur. Kopyala düğmesi, açık notları MCP kullanmayan ajanlar için metin olarak kopyalar. Kaynak satırına tıklayınca dosya o satırda açılır, yanında sitenin öbür dosyaları durur; oradan editöründe de açabilirsin. Paneli başlığından sürükleyip taşıyabilirsin.
