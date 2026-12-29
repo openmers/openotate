@@ -83,4 +83,10 @@ test("a note and a reply being written are still there after a reload", async ({
   await field.fill("Second")
   await screen.getByRole("button", { name: "Add note" }).click()
   await expect(screen.getByRole("listitem").first()).toContainText("Second")
+  // Only the note on top is open.
+  await expect(
+    screen.getByRole("listitem").first().getByRole("button", { name: "Reply" }),
+  ).toBeVisible()
+  await expect(card.getByRole("button", { name: /Open/ })).toBeVisible()
+  await expect(card.getByRole("textbox", { name: "Reply to the agent" })).toBeHidden()
 })

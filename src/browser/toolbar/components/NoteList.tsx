@@ -16,8 +16,8 @@ export function NoteList({ quiet }: { quiet: boolean }) {
   const elsewhere = newest.filter((note) => note.page !== page)
   return (
     <ul className="overflow-y-auto overscroll-contain">
-      {[...here, ...elsewhere].map((note) => (
-        <NoteCard key={note.id} note={note} elsewhere={note.page !== page} />
+      {[...here, ...elsewhere].map((note, index) => (
+        <NoteCard key={note.id} note={note} elsewhere={note.page !== page} first={index === 0} />
       ))}
     </ul>
   )

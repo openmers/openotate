@@ -17,7 +17,9 @@ import { TextForm } from "./TextForm.tsx"
 import { Badge } from "./ui/badge.tsx"
 import { Button } from "./ui/button.tsx"
 
-export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }) {
+type Props = { note: Note; elsewhere: boolean; first: boolean }
+
+export function NoteCard({ note, elsewhere, first }: Props) {
   const t = useTexts()
   const opened = useStore($openNote)
   const openedAt = opened?.id === note.id ? opened.at : null
@@ -28,8 +30,7 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
   }, [openedAt])
   const { label, sign, color } = lookOf(note)
   const [target] = note.targets
-  const isClosed = note.status === "resolved" || note.status === "dismissed"
-  const folded = useStore($folded)[note.id] ?? isClosed
+  const folded = useStore($folded)[note.id] ?? !first
   const source = target?.source ?? target?.inside
   return (
     <li
