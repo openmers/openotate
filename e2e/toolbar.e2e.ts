@@ -79,4 +79,8 @@ test("a note and a reply being written are still there after a reload", async ({
     .click()
   await screen.getByRole("button", { name: /^static/ }).click()
   await expect(field).toHaveValue("")
+
+  await field.fill("Second")
+  await screen.getByRole("button", { name: "Add note" }).click()
+  await expect(screen.getByRole("listitem").first()).toContainText("Second")
 })
