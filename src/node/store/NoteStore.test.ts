@@ -30,6 +30,7 @@ const input: Pick<Note, keyof NewNote> = {
       island: null,
       componentFile: null,
       tailwind: null,
+      gone: false,
     },
   ],
 }

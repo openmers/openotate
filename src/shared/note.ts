@@ -51,6 +51,8 @@ export type Details = {
   /** The file that defines the shadcn component. */
   componentFile: string | null
   tailwind: Tailwind | null
+  /** Whether the element was taken out of the code; its source is then the last place it had. */
+  gone: boolean
 }
 
 export type Tailwind = {
@@ -99,6 +101,8 @@ const details = {
       better: z.record(z.string(), z.string()),
     })
     .nullable(),
+  // Notes from before 0.1.2 do not have it.
+  gone: z.boolean().default(false),
 }
 
 const newNoteShape = {

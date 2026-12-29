@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { detailsReader } from "./node/describe/detailsReader.ts"
+import { followCode } from "./node/follow/followCode.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
 import { openFile } from "./node/openFile.ts"
 import { stampPlugin } from "./node/stampPlugin.ts"
@@ -43,6 +44,7 @@ export default function openotate(): AstroIntegration {
         const store = new NoteStore(path.join(root, ".openotate/notes.json"), (message) =>
           logger.warn(message),
         )
+        followCode(root, store, server.watcher)
         connectToolbar(
           toolbar,
           store,

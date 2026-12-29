@@ -35,6 +35,7 @@ export function detailsReader(root: string, srcDir: string, warn: (message: stri
         component: target.component && component(target.component, target.source),
         componentFile: target.component && componentFile(target.component.slot),
         tailwind: await tailwind(target.classes, variables),
+        gone: false,
       })),
     )
 }

@@ -45,6 +45,18 @@ export class NoteStore {
     return changed
   }
 
+  /** Puts what `move` returns in place of each target; the same object means no change. */
+  moveTargets(move: (target: Note["targets"][number], id: string, index: number) => typeof target) {
+    let changed = false
+    const notes = this.#notes.map((note) => {
+      const targets = note.targets.map((target, index) => move(target, note.id, index))
+      if (targets.every((target, index) => target === note.targets[index])) return note
+      changed = true
+      return { ...note, targets }
+    })
+    if (changed) this.#save(notes)
+  }
+
   remove(ids: readonly string[]): void {
     this.#save(this.#notes.filter((note) => !ids.includes(note.id)))
   }
