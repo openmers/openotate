@@ -80,10 +80,12 @@ test("one of two changes is undone and the other stays", async ({ app, browser, 
     await expect.poll(read).toContain('name: "Largest"')
 
     await screen.getByRole("button", { name: "Changes" }).click()
-    const change = screen
-      .getByRole("list", { name: "Changes" })
-      .getByRole("listitem")
-      .filter({ hasText: "Smaller" })
+    const change = screen.getByRole("list", { name: "Changes" }).getByRole("listitem").nth(1)
+    // Its code folds away and back.
+    const fold = change.getByRole("button", { name: /^You/ })
+    await fold.click()
+    await expect(change.getByText(/Smaller/)).toBeHidden()
+    await fold.click()
     await change.getByRole("button", { name: "Undo" }).click()
     await expect(change).toContainText("Undone")
     expect(read()).toBe(code.replace('name: "Large"', 'name: "Largest"'))

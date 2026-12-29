@@ -9,14 +9,16 @@ import {
   SettingsIcon,
   Trash2Icon,
 } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { type CSSProperties, type ReactNode, useState } from "react"
 import type { Note } from "../../../shared/note.ts"
 import { toMarkdown } from "../../../shared/toMarkdown.ts"
+import { dragPanel } from "../page/dragPanel.ts"
 import { $claude } from "../stores/claude.ts"
 import { $editing, toggleEditing } from "../stores/editing.ts"
 import { $frozen, toggleFrozen } from "../stores/freezing.ts"
 import { useTexts } from "../stores/language.ts"
 import { $error, $notes, $page, $saving, removeNotes } from "../stores/notes.ts"
+import { $place, type Place } from "../stores/place.ts"
 import { $view, type View } from "../stores/view.ts"
 import { Changes } from "./Changes.tsx"
 import { EditStatus } from "./EditStatus.tsx"
@@ -31,6 +33,7 @@ export function Panel() {
   const claude = useStore($claude)
   const page = useStore($page)
   const view = useStore($view)
+  const place = useStore($place)
   const frozen = useStore($frozen)
   const editing = useStore($editing)
   const error = useStore($error) ?? claude.error
@@ -44,9 +47,18 @@ export function Panel() {
   return (
     <aside
       aria-label={t.notes}
-      className="pointer-events-auto fixed right-4 bottom-16 flex max-h-[60vh] w-88 flex-col rounded-lg border bg-background shadow-xl"
+      style={styleOf(place)}
+      className="pointer-events-auto fixed flex flex-col rounded-lg border bg-background shadow-xl"
     >
-      <header className="flex h-10 shrink-0 items-center gap-1 border-b px-3">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: moving is a convenience, nothing needs it */}
+      <header
+        draggable
+        onDragStart={({ nativeEvent, currentTarget }) => {
+          const panel = currentTarget.closest("aside")
+          if (panel) dragPanel(nativeEvent, panel)
+        }}
+        className="flex h-10 shrink-0 cursor-grab active:cursor-grabbing items-center gap-1 border-b px-3"
+      >
         <h2 className="me-auto truncate font-semibold">{t.notes}</h2>
         <Button
           size="xs"
@@ -129,6 +141,20 @@ export function Panel() {
       )}
     </aside>
   )
+}
+
+const width = 352
+
+/** Inside the window, also when that is smaller than it was. */
+function styleOf(place: Place | null): CSSProperties {
+  const { side, distance } = place ?? { side: "bottom", distance: 64 }
+  const room = `max(8px, min(${distance}px, 50vh))`
+  return {
+    width,
+    [side]: room,
+    maxHeight: `min(60vh, 100vh - ${room} - 8px)`,
+    ...(place ? { left: `max(8px, min(${place.left}px, 100vw - ${width + 8}px))` } : { right: 16 }),
+  }
 }
 
 function ViewButton(props: { view: View; label: string; children: ReactNode }) {
