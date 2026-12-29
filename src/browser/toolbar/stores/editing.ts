@@ -4,6 +4,7 @@ import type { TextEdit, TextPlace, ToToolbar } from "../../../shared/protocol.ts
 import { describeElement } from "../page/describeElement.ts"
 import { setShownText, shownText } from "../page/openTextEditor.ts"
 import { sourceOf } from "../page/source.ts"
+import { texts } from "./language.ts"
 import { $error, addNote, currentPage, request } from "./notes.ts"
 
 type Change = { text: Text; edit: TextEdit }
@@ -30,7 +31,7 @@ export function toggleEditing(): void {
 export function changeText(text: Text, after: string): void {
   $unwritten.set(null)
   if (!after) {
-    $error.set("A text cannot be empty. To remove the element, leave a note.")
+    $error.set(texts().cannotBeEmpty)
     return
   }
   const source = text.parentElement && sourceOf(text.parentElement)
@@ -68,7 +69,7 @@ export function connectEdits(server: ToolbarServerHelpers): void {
     addNote({
       page: currentPage(),
       viewport: `${innerWidth}x${innerHeight}`,
-      comment: `Change the text "${change.edit.before}" to "${change.edit.after}"`,
+      comment: texts().changeText(change.edit.before, change.edit.after),
       selectedText: change.edit.before.slice(0, 1000),
       scope: "element",
       targets: [describeElement(element)],

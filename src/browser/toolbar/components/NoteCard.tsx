@@ -4,6 +4,7 @@ import { useState } from "react"
 import { actions } from "../../../shared/actions.ts"
 import type { Note } from "../../../shared/note.ts"
 import { hasDraft } from "../stores/drafts.ts"
+import { useTexts } from "../stores/language.ts"
 import { actOnNote, openInEditor, removeNotes } from "../stores/notes.ts"
 import { $openNote } from "../stores/picking.ts"
 import { isQuestion, lookOf } from "./status.ts"
@@ -12,6 +13,7 @@ import { Badge } from "./ui/badge.tsx"
 import { Button } from "./ui/button.tsx"
 
 export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }) {
+  const t = useTexts()
   const [replying, setReplying] = useState(() => hasDraft(note.id))
   const open = useStore($openNote) === note.id
   const { label, sign, color } = lookOf(note)
@@ -26,12 +28,13 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
     >
       <div className="flex items-center gap-2">
         <Badge className={cn("text-background", color)}>
-          {sign} {label}
+          {sign} {t.status[label]}
         </Badge>
         {source ? (
           <button
             type="button"
-            title={`Open ${source} in the editor`}
+            dir="ltr"
+            title={t.openInEditor(source)}
             onClick={() => openInEditor(source)}
             className="cursor-pointer truncate font-mono text-xs text-muted-foreground hover:underline"
           >
@@ -46,24 +49,26 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
           {note.page}
         </a>
       )}
-      <p className="break-words whitespace-pre-wrap">{note.comment}</p>
+      <p dir="auto" className="break-words whitespace-pre-wrap">
+        {note.comment}
+      </p>
       {note.scope === "component" && target?.component && (
-        <p className="text-xs text-muted-foreground">For every {target.component.slot}</p>
+        <p className="text-xs text-muted-foreground">{t.forEvery(target.component.slot)}</p>
       )}
       {note.thread.map((message) => (
         <p
           key={message.at + message.from}
-          className="border-l-2 pl-2 break-words whitespace-pre-wrap text-muted-foreground"
+          className="border-s-2 ps-2 break-words whitespace-pre-wrap text-muted-foreground"
         >
-          <b className="text-foreground">{message.from === "agent" ? "Agent" : "You"}</b>{" "}
-          {message.text}
+          <b className="text-foreground">{message.from === "agent" ? t.agent : t.you}</b>{" "}
+          <bdi>{message.text}</bdi>
         </p>
       ))}
       {replying ? (
         <TextForm
           draft={note.id}
-          label="Reply to the agent"
-          submit="Reply"
+          label={t.replyToAgent}
+          submit={t.reply}
           onCancel={() => setReplying(false)}
           onSubmit={(text) => {
             actOnNote(note.id, "reply", text)
@@ -78,7 +83,7 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
               variant={note.status === "feedback" ? "default" : "secondary"}
               onClick={() => actOnNote(note.id, "resolve")}
             >
-              Resolve
+              {t.resolve}
             </Button>
           )}
           <Button
@@ -86,10 +91,10 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
             variant={isQuestion(note) ? "default" : "ghost"}
             onClick={() => setReplying(true)}
           >
-            Reply
+            {t.reply}
           </Button>
           <Button size="xs" variant="ghost" onClick={() => removeNotes([note.id])}>
-            Delete
+            {t.remove}
           </Button>
         </div>
       )}

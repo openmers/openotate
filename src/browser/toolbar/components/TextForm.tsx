@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react"
 import { dropDraft, restoreDraft, saveDraft } from "../stores/drafts.ts"
+import { useTexts } from "../stores/language.ts"
 import { Button } from "./ui/button.tsx"
 import { Textarea } from "./ui/textarea.tsx"
 
@@ -16,6 +17,7 @@ type Props = {
 
 /** One text field. Enter sends, Shift+Enter starts a new line. */
 export function TextForm({ draft, label, submit, onSubmit, onCancel, children }: Props) {
+  const t = useTexts()
   const send = (data: FormData) => {
     const text = String(data.get("text")).trim()
     if (!text) return
@@ -33,6 +35,7 @@ export function TextForm({ draft, label, submit, onSubmit, onCancel, children }:
     >
       <Textarea
         name="text"
+        dir="auto"
         aria-label={label}
         placeholder={label}
         required
@@ -51,7 +54,7 @@ export function TextForm({ draft, label, submit, onSubmit, onCancel, children }:
             onCancel()
           }}
         >
-          Cancel
+          {t.cancel}
         </Button>
         <Button type="submit" size="xs">
           {submit}

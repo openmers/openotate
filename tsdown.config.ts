@@ -12,5 +12,6 @@ export default defineConfig([
     clean: false,
     minify: true,
     plugins: [toolbarCss],
+    loader: { ".svg": "dataurl" },
   },
 ])

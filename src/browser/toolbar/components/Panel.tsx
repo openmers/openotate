@@ -1,22 +1,35 @@
 import { useStore } from "@nanostores/react"
-import { CheckIcon, CopyIcon, PauseIcon, PencilIcon, PlayIcon, Trash2Icon } from "lucide-react"
+import {
+  CheckIcon,
+  CopyIcon,
+  PauseIcon,
+  PencilIcon,
+  PlayIcon,
+  SettingsIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { useState } from "react"
 import type { Note } from "../../../shared/note.ts"
 import { toMarkdown } from "../../../shared/toMarkdown.ts"
+import { $claude } from "../stores/claude.ts"
 import { $editing, toggleEditing } from "../stores/editing.ts"
 import { $frozen, toggleFrozen } from "../stores/freezing.ts"
+import { useTexts } from "../stores/language.ts"
 import { $error, $notes, $page, $saving, removeNotes } from "../stores/notes.ts"
 import { EditStatus } from "./EditStatus.tsx"
 import { NoteCard } from "./NoteCard.tsx"
+import { Settings } from "./Settings.tsx"
 import { Button } from "./ui/button.tsx"
 
 /** All notes, those of this page first. */
 export function Panel() {
+  const t = useTexts()
   const notes = useStore($notes)
+  const claude = useStore($claude)
   const page = useStore($page)
   const frozen = useStore($frozen)
   const editing = useStore($editing)
-  const error = useStore($error)
+  const error = useStore($error) ?? claude.error
   const saving = useStore($saving)
   const here = notes.filter((note) => note.page === page)
   const elsewhere = notes.filter((note) => note.page !== page)
@@ -24,13 +37,14 @@ export function Panel() {
   const closed = notes.filter(isClosed)
   const open = notes.filter((note) => !isClosed(note))
   const [copied, setCopied] = useState(false)
+  const [settings, setSettings] = useState(false)
   return (
     <aside
-      aria-label="Notes"
+      aria-label={t.notes}
       className="pointer-events-auto fixed right-4 bottom-16 flex max-h-[60vh] w-80 flex-col rounded-lg border bg-background shadow-xl"
     >
       <header className="flex h-10 shrink-0 items-center gap-1 border-b px-3">
-        <h2 className="mr-auto font-semibold">Notes</h2>
+        <h2 className="me-auto truncate font-semibold">{t.notes}</h2>
         <Button
           size="xs"
           variant={editing ? "default" : "ghost"}
@@ -38,13 +52,13 @@ export function Panel() {
           onClick={toggleEditing}
         >
           <PencilIcon />
-          Edit text
+          {t.editText}
         </Button>
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={frozen ? "Play animations" : "Pause animations"}
-          title={frozen ? "Play animations" : "Pause animations"}
+          aria-label={frozen ? t.play : t.pause}
+          title={frozen ? t.play : t.pause}
           onClick={toggleFrozen}
         >
           {frozen ? <PlayIcon /> : <PauseIcon />}
@@ -53,8 +67,8 @@ export function Panel() {
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label={copied ? "Copied" : "Copy open notes"}
-            title="Copy open notes"
+            aria-label={copied ? t.copied : t.copy}
+            title={t.copy}
             onClick={async () => {
               await navigator.clipboard.writeText(toMarkdown(open))
               setCopied(true)
@@ -68,14 +82,25 @@ export function Panel() {
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label="Clear closed notes"
-            title="Clear closed notes"
+            aria-label={t.clear}
+            title={t.clear}
             onClick={() => removeNotes(closed.map((note) => note.id))}
           >
             <Trash2Icon />
           </Button>
         )}
+        <Button
+          size="icon-xs"
+          variant={settings ? "default" : "ghost"}
+          aria-label={t.settings}
+          title={t.settings}
+          aria-expanded={settings}
+          onClick={() => setSettings(!settings)}
+        >
+          <SettingsIcon />
+        </Button>
       </header>
+      {settings && <Settings />}
       {editing && <EditStatus />}
       {error && (
         <p role="alert" className="border-b px-3 py-2 text-destructive">
@@ -84,15 +109,16 @@ export function Panel() {
       )}
       {saving && (
         <p role="status" className="border-b px-3 py-2 text-muted-foreground">
-          Adding the note…
+          {t.adding}
+        </p>
+      )}
+      {claude.working && (
+        <p role="status" className="border-b px-3 py-2 text-muted-foreground">
+          {t.claudeWorks}
         </p>
       )}
       {notes.length === 0 ? (
-        !editing && (
-          <p className="p-3 text-muted-foreground">
-            Click an element to leave a note. ↑ and ↓ choose the element around or inside it.
-          </p>
-        )
+        !editing && <p className="p-3 text-muted-foreground">{t.empty}</p>
       ) : (
         <ul className="overflow-y-auto overscroll-contain">
           {[...here, ...elsewhere].map((note) => (

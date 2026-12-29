@@ -5,9 +5,11 @@ import { toolbarTag } from "./page/pageElement.ts"
 import { startEditing } from "./page/startEditing.ts"
 import { startPicking } from "./page/startPicking.ts"
 import { stayAboveDialogs } from "./page/stayAboveDialogs.ts"
+import { connectClaude } from "./stores/claude.ts"
 import { $editing, connectEdits } from "./stores/editing.ts"
 import { unfreeze } from "./stores/freezing.ts"
 import { keepPicked } from "./stores/keepPicked.ts"
+import { $language } from "./stores/language.ts"
 import { connectNotes } from "./stores/notes.ts"
 import { Toolbar } from "./Toolbar.tsx"
 
@@ -36,8 +38,13 @@ export default defineToolbarApp({
     const toolbar = document.querySelector<HTMLElement>(toolbarTag)
     if (toolbar) stayAboveDialogs(toolbar)
 
-    connectNotes(server)
+    connectClaude(server)
     connectEdits(server)
+    connectNotes(server)
+    $language.subscribe((language) => {
+      container.lang = language
+      container.dir = language === "ar" ? "rtl" : "ltr"
+    })
     const root = createRoot(container)
     let open = false
     let stop = () => {}

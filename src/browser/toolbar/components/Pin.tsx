@@ -2,17 +2,19 @@ import { cn } from "cn"
 import type { Note } from "../../../shared/note.ts"
 import { findTarget } from "../page/findTarget.ts"
 import { follow } from "../page/follow.ts"
+import { useTexts } from "../stores/language.ts"
 import { $openNote } from "../stores/picking.ts"
 import { lookOf } from "./status.ts"
 
 /** Marks the element of a note on the page; hidden while the element is not there. */
 export function Pin({ note, number }: { note: Note; number: number }) {
+  const t = useTexts()
   const { label, sign, color } = lookOf(note)
   const [target] = note.targets
   return (
     <button
       type="button"
-      aria-label={`Note ${number}, ${label}: ${note.comment}`}
+      aria-label={t.pin(number, t.status[label], note.comment)}
       onClick={() => $openNote.set(note.id)}
       ref={(pin) => {
         if (!pin || !target) return
