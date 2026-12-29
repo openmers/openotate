@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { useState } from "react"
 import { actions } from "../../../shared/actions.ts"
 import type { Note } from "../../../shared/note.ts"
+import { hasDraft } from "../stores/drafts.ts"
 import { actOnNote, openInEditor, removeNotes } from "../stores/notes.ts"
 import { $openNote } from "../stores/picking.ts"
 import { isQuestion, lookOf } from "./status.ts"
@@ -11,7 +12,7 @@ import { Badge } from "./ui/badge.tsx"
 import { Button } from "./ui/button.tsx"
 
 export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }) {
-  const [replying, setReplying] = useState(false)
+  const [replying, setReplying] = useState(() => hasDraft(note.id))
   const open = useStore($openNote) === note.id
   const { label, sign, color } = lookOf(note)
   const [target] = note.targets
@@ -60,6 +61,7 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
       ))}
       {replying ? (
         <TextForm
+          draft={note.id}
           label="Reply to the agent"
           submit="Reply"
           onCancel={() => setReplying(false)}

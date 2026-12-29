@@ -1,6 +1,7 @@
 import { atom } from "nanostores"
 import type { NewNote } from "../../../shared/note.ts"
 import { describeElement } from "../page/describeElement.ts"
+import { dropDraft, newNote } from "./drafts.ts"
 import { addNote, currentPage } from "./notes.ts"
 
 /** The element under the pointer, or the one the arrow keys moved to. */
@@ -27,6 +28,7 @@ export function togglePick(element: Element): void {
 }
 
 export function cancelPick(): void {
+  dropDraft(newNote)
   $picked.set([])
 }
 

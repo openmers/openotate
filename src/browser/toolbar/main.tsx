@@ -3,6 +3,7 @@ import { defineToolbarApp } from "astro/toolbar"
 import { createRoot } from "react-dom/client"
 import { startPicking } from "./page/startPicking.ts"
 import { unfreeze } from "./stores/freezing.ts"
+import { keepPicked } from "./stores/keepPicked.ts"
 import { connectNotes } from "./stores/notes.ts"
 import { Toolbar } from "./Toolbar.tsx"
 
@@ -39,6 +40,7 @@ export default defineToolbarApp({
       root.render(state ? <Toolbar /> : null)
     })
     // An agent that edits an `.astro` file reloads the page.
+    keepPicked()
     if (sessionStorage.getItem(openKey) === "true") app.toggleState({ state: true })
   },
 })

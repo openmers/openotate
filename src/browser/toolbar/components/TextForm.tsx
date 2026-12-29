@@ -1,8 +1,11 @@
 import type { KeyboardEvent, ReactNode } from "react"
+import { dropDraft, restoreDraft, saveDraft } from "../stores/drafts.ts"
 import { Button } from "./ui/button.tsx"
 import { Textarea } from "./ui/textarea.tsx"
 
 type Props = {
+  /** Names the draft, which is kept until the text is sent or the form canceled. */
+  draft: string
   label: string
   submit: string
   onSubmit: (text: string, data: FormData) => void
@@ -12,13 +15,22 @@ type Props = {
 }
 
 /** One text field. Enter sends, Shift+Enter starts a new line. */
-export function TextForm({ label, submit, onSubmit, onCancel, children }: Props) {
+export function TextForm({ draft, label, submit, onSubmit, onCancel, children }: Props) {
   const send = (data: FormData) => {
     const text = String(data.get("text")).trim()
-    if (text) onSubmit(text, data)
+    if (!text) return
+    dropDraft(draft)
+    onSubmit(text, data)
   }
   return (
-    <form action={send} className="grid gap-2">
+    <form
+      action={send}
+      ref={(form) => {
+        if (form) restoreDraft(draft, form)
+      }}
+      onInput={(event) => saveDraft(draft, event.currentTarget)}
+      className="grid gap-2"
+    >
       <Textarea
         name="text"
         aria-label={label}
@@ -30,7 +42,15 @@ export function TextForm({ label, submit, onSubmit, onCancel, children }: Props)
       />
       {children}
       <div className="flex justify-end gap-2">
-        <Button type="button" size="xs" variant="ghost" onClick={onCancel}>
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          onClick={() => {
+            dropDraft(draft)
+            onCancel()
+          }}
+        >
           Cancel
         </Button>
         <Button type="submit" size="xs">

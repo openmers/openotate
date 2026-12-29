@@ -1,6 +1,7 @@
 import { useStore } from "@nanostores/react"
 import { componentOf } from "../page/describeElement.ts"
 import { sourceOf } from "../page/source.ts"
+import { newNote } from "../stores/drafts.ts"
 import { $selectedText, cancelPick, savePick } from "../stores/picking.ts"
 import { ScopeChoice } from "./ScopeChoice.tsx"
 import { TextForm } from "./TextForm.tsx"
@@ -34,6 +35,7 @@ export function Composer({ anchor, count }: { anchor: Element; count: number }) 
         {count > 1 ? `${count} elements` : "Shift+click adds more elements"}
       </p>
       <TextForm
+        draft={newNote}
         label="What should change here?"
         submit="Add note"
         onSubmit={(text, data) =>
