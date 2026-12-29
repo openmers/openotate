@@ -3,10 +3,9 @@ import { cn } from "cn"
 import { useState } from "react"
 import { actions } from "../../../shared/actions.ts"
 import type { Note } from "../../../shared/note.ts"
-import { openInEditor } from "../page/openInEditor.ts"
-import { actOnNote, removeNotes } from "../stores/notes.ts"
+import { actOnNote, openInEditor, removeNotes } from "../stores/notes.ts"
 import { $openNote } from "../stores/picking.ts"
-import { statusLook } from "./status.ts"
+import { isQuestion, lookOf } from "./status.ts"
 import { TextForm } from "./TextForm.tsx"
 import { Badge } from "./ui/badge.tsx"
 import { Button } from "./ui/button.tsx"
@@ -14,7 +13,7 @@ import { Button } from "./ui/button.tsx"
 export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }) {
   const [replying, setReplying] = useState(false)
   const open = useStore($openNote) === note.id
-  const { label, sign, color } = statusLook[note.status]
+  const { label, sign, color } = lookOf(note)
   const [target] = note.targets
   const source = target?.source ?? target?.inside
   return (
@@ -22,7 +21,7 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
       ref={(card) => {
         if (open) card?.scrollIntoView({ block: "nearest" })
       }}
-      className={cn("grid gap-2 border-b p-3 last:border-b-0", open && "bg-card")}
+      className={cn("grid grid-cols-1 gap-2 border-b p-3 last:border-b-0", open && "bg-card")}
     >
       <div className="flex items-center gap-2">
         <Badge className={cn("text-background", color)}>
@@ -80,7 +79,11 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
               Resolve
             </Button>
           )}
-          <Button size="xs" variant="ghost" onClick={() => setReplying(true)}>
+          <Button
+            size="xs"
+            variant={isQuestion(note) ? "default" : "ghost"}
+            onClick={() => setReplying(true)}
+          >
             Reply
           </Button>
           <Button size="xs" variant="ghost" onClick={() => removeNotes([note.id])}>

@@ -3,7 +3,7 @@ import { useState } from "react"
 import type { Note } from "../../../shared/note.ts"
 import { toMarkdown } from "../../../shared/toMarkdown.ts"
 import { $frozen, toggleFrozen } from "../stores/freezing.ts"
-import { $error, $notes, $page, removeNotes } from "../stores/notes.ts"
+import { $error, $notes, $page, $saving, removeNotes } from "../stores/notes.ts"
 import { NoteCard } from "./NoteCard.tsx"
 import { Button } from "./ui/button.tsx"
 
@@ -13,6 +13,7 @@ export function Panel() {
   const page = useStore($page)
   const frozen = useStore($frozen)
   const error = useStore($error)
+  const saving = useStore($saving)
   const here = notes.filter((note) => note.page === page)
   const elsewhere = notes.filter((note) => note.page !== page)
   const isClosed = (note: Note) => note.status === "resolved" || note.status === "dismissed"
@@ -24,7 +25,7 @@ export function Panel() {
       aria-label="Notes"
       className="pointer-events-auto fixed right-4 bottom-16 flex max-h-[60vh] w-80 flex-col rounded-lg border bg-background shadow-xl"
     >
-      <header className="flex h-10 items-center justify-between border-b px-3">
+      <header className="flex h-10 shrink-0 items-center justify-between border-b px-3">
         <h2 className="mr-auto font-semibold">Notes</h2>
         <Button
           size="xs"
@@ -60,6 +61,11 @@ export function Panel() {
       {error && (
         <p role="alert" className="border-b px-3 py-2 text-destructive">
           {error}
+        </p>
+      )}
+      {saving && (
+        <p role="status" className="border-b px-3 py-2 text-muted-foreground">
+          Adding the note…
         </p>
       )}
       {notes.length === 0 ? (

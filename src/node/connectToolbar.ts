@@ -13,6 +13,7 @@ export function connectToolbar(
   toolbar: ToolbarChannel,
   store: NoteStore,
   addDetails: (targets: NewNote["targets"]) => Promise<Note["targets"]>,
+  openFile: (source: string) => Promise<never>,
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
     toolbar.send(event, payload)
@@ -33,5 +34,6 @@ export function connectToolbar(
   )
   on("openotate:act", ({ id, action, text }) => store.act(id, action, text))
   on("openotate:remove", ({ ids }) => store.remove(ids))
+  on("openotate:open", ({ source }) => openFile(source))
   store.onChange(sendNotes)
 }

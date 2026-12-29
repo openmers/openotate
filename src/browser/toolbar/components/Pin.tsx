@@ -3,11 +3,11 @@ import type { Note } from "../../../shared/note.ts"
 import { findTarget } from "../page/findTarget.ts"
 import { follow } from "../page/follow.ts"
 import { $openNote } from "../stores/picking.ts"
-import { statusLook } from "./status.ts"
+import { lookOf } from "./status.ts"
 
 /** Marks the element of a note on the page; hidden while the element is not there. */
 export function Pin({ note, number }: { note: Note; number: number }) {
-  const { label, sign, color } = statusLook[note.status]
+  const { label, sign, color } = lookOf(note)
   const [target] = note.targets
   return (
     <button

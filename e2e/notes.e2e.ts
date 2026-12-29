@@ -33,16 +33,24 @@ test("a note goes to the agent and comes back for review", async ({ app, browser
       component: { slot: "button", variant: "outline", size: "default" },
       componentFile: "src/components/ui/button.tsx",
       island: { component: "/src/components/Counter.tsx", directive: "load" },
+      tailwind: { tokens: { "--primary": "oklch(0.205 0 0)", "--radius": "0.625rem" } },
     },
   ])
 
   await call("acknowledge", { id: note?.id })
   await expect(screen.getByRole("button", { name: /^Note 1, In progress/ })).toBeVisible()
+  await call("ask", { id: note?.id, text: "Which blue?" })
+  await expect(screen.getByRole("button", { name: /^Note 1, Needs your answer/ })).toBeVisible()
+  const card = screen.getByRole("listitem").filter({ hasText: "Make it blue" })
+  await card.getByRole("button", { name: "Reply" }).click()
+  await card.getByRole("textbox", { name: "Reply to the agent" }).fill("Navy")
+  await card.getByRole("button", { name: "Reply" }).click()
+  await expect(screen.getByRole("button", { name: /^Note 1, In progress/ })).toBeVisible()
   await call("feedback", { id: note?.id, text: "It is blue now" })
   await expect(screen.getByText(/It is blue now/)).toBeVisible()
   await agent.close()
 
-  await screen.getByRole("button", { name: "Resolve" }).click()
+  await card.getByRole("button", { name: "Resolve" }).click()
   await expect(screen.getByRole("button", { name: /^Note 1, Resolved/ })).toBeVisible()
   await app.screenshot("resolved")
 })

@@ -4,6 +4,7 @@ import type { AstroIntegration } from "astro"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { detailsReader } from "./node/describe/detailsReader.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
+import { openFile } from "./node/openFile.ts"
 import { stampPlugin } from "./node/stampPlugin.ts"
 import { NoteStore } from "./node/store/NoteStore.ts"
 import { mcpPath } from "./shared/protocol.ts"
@@ -46,6 +47,7 @@ export default function openotate(): AstroIntegration {
           toolbar,
           store,
           detailsReader(root, srcDir, (message) => logger.warn(message)),
+          (source) => openFile(root, source),
         )
         server.middlewares.use(
           mcpPath,

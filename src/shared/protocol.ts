@@ -11,6 +11,7 @@ export type ToServer = {
   "openotate:add": NewNote
   "openotate:act": { id: string; action: OwnerAction; text?: string | undefined }
   "openotate:remove": { ids: string[] }
+  "openotate:open": { source: string }
 }
 export type ToToolbar = {
   "openotate:notes": { notes: readonly Note[] }
@@ -26,4 +27,5 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
     text: z.string().trim().min(1).max(10_000).optional(),
   }),
   "openotate:remove": z.object({ ids: z.array(z.string()) }),
+  "openotate:open": z.object({ source: z.string() }),
 }

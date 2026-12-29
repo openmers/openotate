@@ -17,7 +17,8 @@ export default {
           executable: "pnpm",
           args: ["--filter", "playground", "dev", "--host", "127.0.0.1", "--port", "{port}"],
           // Astro sends the server to the background when a coding agent starts it; the runner needs it here.
-          env: { ASTRO_DEV_BACKGROUND: "0" },
+          // No editor may open during the tests.
+          env: { ASTRO_DEV_BACKGROUND: "0", LAUNCH_EDITOR: "no-such-editor" },
           log: ".e2e/logs/app.log",
         },
       },
