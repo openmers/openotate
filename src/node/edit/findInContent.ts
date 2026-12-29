@@ -32,8 +32,9 @@ export function findInYaml(code: string, text: string): Found[] {
 /** Finds a text that fills a line or paragraph, or the part of one between two marks. */
 export function findInMarkdown(code: string, text: string): Found[] {
   const head = /^---\r?\n[\s\S]*?\n---[ \t]*(?=\r?\n|$)/.exec(code)?.[0] ?? ""
+  const marks = "[#>*_`~[\\]|-]|\\]\\([^)\\n]*\\)|^[ \\t]*\\d+\\."
   const run = new RegExp(
-    `(?<=^[ \\t]*|[#>*_\`~[\\]|-][ \\t]*|^[ \\t]*\\d+\\.[ \\t]+)${markdownPattern(text)}(?=[ \\t]*(?:\\r?$|[*_\`~[\\]|<]))`,
+    `(?<=^[ \\t]*|(?:${marks})[ \\t]*)${markdownPattern(text)}(?=[ \\t]*(?:\\\\?\\r?$|[*_\`~[\\]|<]))`,
     "gm",
   )
   return [
@@ -44,7 +45,8 @@ export function findInMarkdown(code: string, text: string): Found[] {
         start: index,
         end: index + length,
         element: null,
-        write: writeMarkdown,
+        // Code shows a backslash as it is.
+        write: code[index - 1] === "`" ? (next: string) => next : writeMarkdown,
       })),
   ]
 }

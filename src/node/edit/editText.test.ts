@@ -52,6 +52,9 @@ test.each([
   ["a.yaml", "title: Old\n", "a: b", 'title: "a: b"\n'],
   ["a.md", "---\ntitle: Old\n---\n\nOlder\n", "a: b", '---\ntitle: "a: b"\n---\n\nOlder\n'],
   ["a.md", "# Old\n\nOld one\n", "a *b*", "# a \\*b\\*\n\nOld one\n"],
+  ["a.md", "[Tea](/) Old\n", "New", "[Tea](/) New\n"],
+  ["a.md", "Run `Old` now", "a_*b*", "Run `a_*b*` now"],
+  ["a.md", "Old\\\nnext", "1. a", "1\\. a\\\nnext"],
   ["a.md", "See **Old** here", "New", "See **New** here"],
 ])("writes a text the way the file needs it (%s, %s)", (name, code, after, expected) => {
   write(name, code)
@@ -63,6 +66,19 @@ test("finds a Markdown paragraph over two lines, with curly quotes on the page",
   write("a.md", "It's a\nlong text\n")
   expect(edit("It’s a long text", "Short")).toEqual({ kind: "written" })
   expect(read("a.md")).toBe("Short\n")
+})
+
+test("finds a Markdown text again after its signs were escaped", () => {
+  write("a.md", "- Old\n")
+  const text = "- a *b* (c) #1 [d] – e…"
+  edit("Old", text)
+  expect(edit(text, "Old")).toEqual({ kind: "written" })
+  expect(read("a.md")).toBe("- Old\n")
+})
+
+test("finds a Markdown text whose dashes and dots are typeset on the page", () => {
+  write("a.md", "First -- wait...\n")
+  expect(edit("First – wait…", "Go")).toEqual({ kind: "written" })
 })
 
 test("keeps a number in YAML a number", () => {

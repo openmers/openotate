@@ -58,12 +58,29 @@ export const writeString = (text: string, quote: string): string =>
     .replaceAll("${", quote === "`" ? "\\${" : "${") +
   quote
 
-export const writeMarkdown = (text: string): string => text.replace(/[\\`*_[\]<>{}#|]/g, "\\$&")
-
-/** Finds a text in Markdown, which may wrap its lines and whose straight quotes become curly. */
-export const markdownPattern = (text: string): string =>
+/** Also keeps the start of a text from turning into a list, a heading or a quote. */
+export const writeMarkdown = (text: string): string =>
   text
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    .replace(/['‘’]/g, "['‘’]")
-    .replace(/["“”]/g, '["“”]')
-    .replace(/ /g, "\\s+")
+    .replace(/[\\`*_[\]<>{}|]/g, "\\$&")
+    .replace(/^[-+#]/, "\\$&")
+    .replace(/^(\d+)([.)])/, "$1\\$2")
+
+/** Markdown shows these for the simpler signs people type. */
+const typeset: [shown: RegExp, written: string][] = [
+  [/['‘’]/, "['‘’]"],
+  [/["“”]/, '["“”]'],
+  [/[–—]/, "(?:[–—]|---?)"],
+  [/…/, "(?:…|\\.\\.\\.)"],
+  [/\s/, "\\s+"],
+  // A sign may be written with a backslash, as `writeMarkdown` does.
+  [/[!-/:-@[-`{-~]/, "\\\\?\\$&"],
+]
+
+/** Finds a text in Markdown, which may be over more than one line. */
+export const markdownPattern = (text: string): string =>
+  [...text]
+    .map((letter) => {
+      const [sign, written] = typeset.find(([shown]) => shown.test(letter)) ?? []
+      return sign && written ? letter.replace(sign, written) : letter
+    })
+    .join("")
