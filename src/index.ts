@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { detailsReader } from "./node/describe/detailsReader.ts"
+import { editText } from "./node/edit/editText.ts"
 import { followCode } from "./node/follow/followCode.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
 import { openFile } from "./node/openFile.ts"
@@ -50,6 +51,7 @@ export default function openotate(): AstroIntegration {
           store,
           detailsReader(root, srcDir, (message) => logger.warn(message)),
           (source) => openFile(root, source),
+          (edit) => editText(root, srcDir, edit),
         )
         server.middlewares.use(
           mcpPath,

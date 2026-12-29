@@ -1,5 +1,11 @@
 import type { NewNote, Note } from "../shared/note.ts"
-import { type ToServer, type ToToolbar, toServerSchemas } from "../shared/protocol.ts"
+import {
+  type EditResult,
+  type TextEdit,
+  type ToServer,
+  type ToToolbar,
+  toServerSchemas,
+} from "../shared/protocol.ts"
 import type { NoteStore } from "./store/NoteStore.ts"
 
 /** What Astro gives an integration to talk with its toolbar app. */
@@ -14,6 +20,7 @@ export function connectToolbar(
   store: NoteStore,
   addDetails: (targets: NewNote["targets"]) => Promise<Note["targets"]>,
   openFile: (source: string) => Promise<never>,
+  editText: (edit: TextEdit) => EditResult,
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
     toolbar.send(event, payload)
@@ -35,5 +42,6 @@ export function connectToolbar(
   on("openotate:act", ({ id, action, text }) => store.act(id, action, text))
   on("openotate:remove", ({ ids }) => store.remove(ids))
   on("openotate:open", ({ source }) => openFile(source))
+  on("openotate:edit", (edit) => send("openotate:edited", { id: edit.id, result: editText(edit) }))
   store.onChange(sendNotes)
 }
