@@ -40,7 +40,7 @@ Adres, sitenin portunu taşır. Birden çok sitede çalışıyorsan her birine a
 
 Paneldeki "Edit text" ile metinleri kendin değiştirirsin: metne tıkla, yaz, Enter'a bas, kodun değişir. Ajan gerekmez. Metin birden çok yerde yazılıysa hangisi olduğunu seçersin. Hesaplanan bir fiyat gibi, kodda sayfadaki haliyle bulunmayan metin nota dönüşür.
 
-Paneldeki "Pause" CSS animasyonlarını ve videoları durdurur. "Copy", açık notları MCP kullanmayan ajanlar için metin olarak kopyalar. Kaynak satırına tıklayınca dosya editöründe açılır.
+Paneldeki ⏸ CSS animasyonlarını ve videoları durdurur. Kopyala düğmesi, açık notları MCP kullanmayan ajanlar için metin olarak kopyalar. Kaynak satırına tıklayınca dosya editöründe açılır.
 
 ## Ajan ne alır?
 

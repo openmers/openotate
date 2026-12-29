@@ -1,4 +1,5 @@
 import { useStore } from "@nanostores/react"
+import { CheckIcon, CopyIcon, PauseIcon, PencilIcon, PlayIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import type { Note } from "../../../shared/note.ts"
 import { toMarkdown } from "../../../shared/toMarkdown.ts"
@@ -28,7 +29,7 @@ export function Panel() {
       aria-label="Notes"
       className="pointer-events-auto fixed right-4 bottom-16 flex max-h-[60vh] w-80 flex-col rounded-lg border bg-background shadow-xl"
     >
-      <header className="flex h-10 shrink-0 items-center justify-between border-b px-3">
+      <header className="flex h-10 shrink-0 items-center gap-1 border-b px-3">
         <h2 className="mr-auto font-semibold">Notes</h2>
         <Button
           size="xs"
@@ -36,36 +37,42 @@ export function Panel() {
           aria-pressed={editing}
           onClick={toggleEditing}
         >
+          <PencilIcon />
           Edit text
         </Button>
         <Button
-          size="xs"
+          size="icon-xs"
           variant="ghost"
           aria-label={frozen ? "Play animations" : "Pause animations"}
+          title={frozen ? "Play animations" : "Pause animations"}
           onClick={toggleFrozen}
         >
-          {frozen ? "Play" : "Pause"}
+          {frozen ? <PlayIcon /> : <PauseIcon />}
         </Button>
         {open.length > 0 && (
           <Button
-            size="xs"
+            size="icon-xs"
             variant="ghost"
+            aria-label={copied ? "Copied" : "Copy open notes"}
+            title="Copy open notes"
             onClick={async () => {
               await navigator.clipboard.writeText(toMarkdown(open))
               setCopied(true)
               setTimeout(() => setCopied(false), 1500)
             }}
           >
-            {copied ? "Copied" : "Copy"}
+            {copied ? <CheckIcon /> : <CopyIcon />}
           </Button>
         )}
         {closed.length > 0 && (
           <Button
-            size="xs"
+            size="icon-xs"
             variant="ghost"
+            aria-label="Clear closed notes"
+            title="Clear closed notes"
             onClick={() => removeNotes(closed.map((note) => note.id))}
           >
-            Clear closed
+            <Trash2Icon />
           </Button>
         )}
       </header>
