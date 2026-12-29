@@ -1,10 +1,7 @@
-import { atom } from "nanostores"
+import { sharedAtom } from "./shared.ts"
 
-export type View = "notes" | "changes" | "settings"
+/** `components` and `pages` are only in the editor. */
+export type View = "notes" | "changes" | "settings" | "components" | "pages"
 
-const key = "openotate:view"
-const saved = sessionStorage.getItem(key)
-
-/** What the panel shows. Kept over a reload, which undoing a change can cause. */
-export const $view = atom<View>(saved === "changes" || saved === "settings" ? saved : "notes")
-$view.listen((view) => sessionStorage.setItem(key, view))
+/** What the panel or the side of the editor shows. */
+export const $view = sharedAtom<View>("shown", "notes")

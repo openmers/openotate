@@ -1,3 +1,4 @@
+import type { Library } from "../shared/library.ts"
 import type { NewNote, Note } from "../shared/note.ts"
 import {
   type EditResult,
@@ -10,6 +11,7 @@ import {
 import type { ChangeLog } from "./changes/ChangeLog.ts"
 import type { ClaudeWorker } from "./claude/claudeWorker.ts"
 import type { Installer } from "./install/installer.ts"
+import { componentNames } from "./library/componentNames.ts"
 import type { NoteStore } from "./store/NoteStore.ts"
 
 /** What Astro gives an integration to talk with its toolbar app. */
@@ -29,6 +31,7 @@ export function connectToolbar(
   installer: Installer,
   log: ChangeLog,
   undo: (id: string) => void,
+  preset: Library | null,
   files: { list: () => string[]; show: (file: string) => Promise<ShownFile> },
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
@@ -64,6 +67,11 @@ export function connectToolbar(
   on("openotate:undo", ({ id }) => undo(id))
   on("openotate:files", () => send("openotate:files", { files: files.list() }))
   on("openotate:show", async ({ file }) => send("openotate:shown", await files.show(file)))
+  on("openotate:components", async ({ library: chosen }) => {
+    const library = chosen ?? preset
+    const names = library ? await componentNames(library) : []
+    send("openotate:components", { library, names })
+  })
   store.onChange(sendNotes)
   claude.onChange(sendClaude)
   log.onChange(sendChanges)

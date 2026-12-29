@@ -3,6 +3,7 @@ import type { NewNote } from "../../../shared/note.ts"
 import { describeElement } from "../page/describeElement.ts"
 import { dropDraft, newNote } from "./drafts.ts"
 import { addNote, currentPage } from "./notes.ts"
+import { sharedAtom } from "./shared.ts"
 
 /** The element under the pointer, or the one the arrow keys moved to. */
 export const $hovered = atom<Element | null>(null)
@@ -11,7 +12,7 @@ export const $picked = atom<readonly Element[]>([])
 /** The text that was selected when the first element was picked. */
 export const $selectedText = atom<string | null>(null)
 /** The note opened from its pin. */
-export const $openNote = atom<string | null>(null)
+export const $openNote = sharedAtom<string | null>("openNote", null)
 
 export function pick(element: Element): void {
   $selectedText.set(getSelection()?.toString().trim().slice(0, 1000) || null)

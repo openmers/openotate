@@ -1,6 +1,7 @@
 import { z } from "zod"
 import type { OwnerAction } from "./actions.ts"
 import type { Change } from "./change.ts"
+import { type Library, libraries } from "./library.ts"
 import { type NewNote, type Note, newNoteSchema } from "./note.ts"
 
 /** Where the agent connects, on the Astro dev server. */
@@ -53,6 +54,8 @@ export type ToServer = {
   "openotate:undo": { id: string }
   "openotate:files": Record<string, never>
   "openotate:show": { file: string }
+  /** `null` asks for the library the site is set up with. */
+  "openotate:components": { library: Library | null }
 }
 export type ToToolbar = {
   "openotate:notes": { notes: readonly Note[] }
@@ -62,6 +65,7 @@ export type ToToolbar = {
   "openotate:changes": { changes: readonly Change[] }
   "openotate:files": { files: string[] }
   "openotate:shown": ShownFile
+  "openotate:components": { library: Library | null; names: string[] }
 }
 
 export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } = {
@@ -81,4 +85,5 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:undo": z.object({ id: z.string() }),
   "openotate:files": z.object({}),
   "openotate:show": z.object({ file: z.string() }),
+  "openotate:components": z.object({ library: z.enum(libraries).nullable() }),
 }

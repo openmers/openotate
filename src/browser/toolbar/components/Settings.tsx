@@ -1,6 +1,7 @@
 import { useStore } from "@nanostores/react"
 import { useId } from "react"
 import { $claude, allowInstalls, turnClaude } from "../stores/claude.ts"
+import { role, turnEditor } from "../stores/editor.ts"
 import {
   $language,
   chooseLanguage,
@@ -19,6 +20,7 @@ export function Settings() {
       aria-label={t.settings}
       className="grid gap-3 overflow-y-auto border-b p-3"
     >
+      <Switch label={t.editor} help={t.editorHelp} on={role === "editor"} turn={turnEditor} />
       <Switch label={t.claude} help={t.claudeHelp} on={on} turn={turnClaude} />
       <Switch label={t.installs} help={t.installsHelp} on={installs} turn={allowInstalls} />
       <fieldset>

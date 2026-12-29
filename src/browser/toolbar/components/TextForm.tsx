@@ -10,7 +10,8 @@ type Props = {
   label: string
   submit: string
   onSubmit: (text: string, data: FormData) => void
-  onCancel: () => void
+  /** Without it the form is always there: no cancel, and it does not take the focus. */
+  onCancel?: () => void
   /** More fields; their values are in `data`. */
   children?: ReactNode
 }
@@ -39,23 +40,25 @@ export function TextForm({ draft, label, submit, onSubmit, onCancel, children }:
         aria-label={label}
         placeholder={label}
         required
-        autoFocus
+        autoFocus={onCancel !== undefined}
         onKeyDown={sendOnEnter}
         className="max-h-48"
       />
       {children}
       <div className="flex justify-end gap-2">
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            dropDraft(draft)
-            onCancel()
-          }}
-        >
-          {t.cancel}
-        </Button>
+        {onCancel && (
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            onClick={() => {
+              dropDraft(draft)
+              onCancel()
+            }}
+          >
+            {t.cancel}
+          </Button>
+        )}
         <Button type="submit" size="xs">
           {submit}
         </Button>

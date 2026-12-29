@@ -1,12 +1,18 @@
 import { useStore } from "@nanostores/react"
 import { $unwritten, choosePlace } from "../stores/editing.ts"
-
 import { useTexts } from "../stores/language.ts"
 
 /** How to change a text, or what is needed to finish the last change. */
 export function EditStatus() {
   const t = useTexts()
   const unwritten = useStore($unwritten)
+  if (unwritten?.kind === "empty") {
+    return (
+      <p role="alert" className="border-b px-3 py-2 text-destructive">
+        {t.cannotBeEmpty}
+      </p>
+    )
+  }
   if (unwritten?.kind !== "choose") {
     return (
       <p role="status" className="border-b px-3 py-2 text-muted-foreground">

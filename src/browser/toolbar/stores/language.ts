@@ -41,6 +41,11 @@ const known = [localStorage.getItem(key) ?? "", ...navigator.languages]
 /** The owner's choice, else the first language of the browser that is there. */
 export const $language = atom<Language>(known ?? "en")
 
+// The editor and the site in it are two documents.
+addEventListener("storage", ({ key: changed, newValue }) => {
+  if (changed === key && newValue && isLanguage(newValue)) $language.set(newValue)
+})
+
 export function chooseLanguage(language: Language): void {
   $language.set(language)
   localStorage.setItem(key, language)

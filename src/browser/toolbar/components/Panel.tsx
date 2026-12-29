@@ -1,49 +1,27 @@
 import { useStore } from "@nanostores/react"
-import {
-  CheckIcon,
-  CopyIcon,
-  HistoryIcon,
-  PauseIcon,
-  PencilIcon,
-  PlayIcon,
-  SettingsIcon,
-  Trash2Icon,
-} from "lucide-react"
-import { type CSSProperties, type ReactNode, useState } from "react"
-import type { Note } from "../../../shared/note.ts"
-import { toMarkdown } from "../../../shared/toMarkdown.ts"
+import { HistoryIcon, PauseIcon, PencilIcon, PlayIcon, SettingsIcon } from "lucide-react"
+import type { CSSProperties, ReactNode } from "react"
 import { dragPanel } from "../page/dragPanel.ts"
-import { $claude } from "../stores/claude.ts"
 import { $editing, toggleEditing } from "../stores/editing.ts"
 import { $frozen, toggleFrozen } from "../stores/freezing.ts"
 import { useTexts } from "../stores/language.ts"
-import { $error, $notes, $page, $saving, removeNotes } from "../stores/notes.ts"
 import { $place, type Place } from "../stores/place.ts"
 import { $view, type View } from "../stores/view.ts"
 import { Changes } from "./Changes.tsx"
 import { EditStatus } from "./EditStatus.tsx"
-import { NoteCard } from "./NoteCard.tsx"
+import { Messages } from "./Messages.tsx"
+import { NoteList } from "./NoteList.tsx"
+import { NoteTools } from "./NoteTools.tsx"
 import { Settings } from "./Settings.tsx"
 import { Button } from "./ui/button.tsx"
 
 /** All notes, those of this page first. */
 export function Panel() {
   const t = useTexts()
-  const notes = useStore($notes)
-  const claude = useStore($claude)
-  const page = useStore($page)
   const view = useStore($view)
   const place = useStore($place)
   const frozen = useStore($frozen)
   const editing = useStore($editing)
-  const error = useStore($error) ?? claude.error
-  const saving = useStore($saving)
-  const here = notes.filter((note) => note.page === page)
-  const elsewhere = notes.filter((note) => note.page !== page)
-  const isClosed = (note: Note) => note.status === "resolved" || note.status === "dismissed"
-  const closed = notes.filter(isClosed)
-  const open = notes.filter((note) => !isClosed(note))
-  const [copied, setCopied] = useState(false)
   return (
     <aside
       aria-label={t.notes}
@@ -78,32 +56,7 @@ export function Panel() {
         >
           {frozen ? <PlayIcon /> : <PauseIcon />}
         </Button>
-        {open.length > 0 && (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={copied ? t.copied : t.copy}
-            title={t.copy}
-            onClick={async () => {
-              await navigator.clipboard.writeText(toMarkdown(open))
-              setCopied(true)
-              setTimeout(() => setCopied(false), 1500)
-            }}
-          >
-            {copied ? <CheckIcon /> : <CopyIcon />}
-          </Button>
-        )}
-        {closed.length > 0 && (
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={t.clear}
-            title={t.clear}
-            onClick={() => removeNotes(closed.map((note) => note.id))}
-          >
-            <Trash2Icon />
-          </Button>
-        )}
+        <NoteTools />
         <ViewButton view="changes" label={t.changes}>
           <HistoryIcon />
         </ViewButton>
@@ -113,32 +66,8 @@ export function Panel() {
       </header>
       {view === "settings" && <Settings />}
       {editing && <EditStatus />}
-      {error && (
-        <p role="alert" className="border-b px-3 py-2 text-destructive">
-          {error}
-        </p>
-      )}
-      {saving && (
-        <p role="status" className="border-b px-3 py-2 text-muted-foreground">
-          {t.adding}
-        </p>
-      )}
-      {claude.working && (
-        <p role="status" className="border-b px-3 py-2 text-muted-foreground">
-          {t.claudeWorks}
-        </p>
-      )}
-      {view === "changes" ? (
-        <Changes />
-      ) : notes.length === 0 ? (
-        !editing && <p className="p-3 text-muted-foreground">{t.empty}</p>
-      ) : (
-        <ul className="overflow-y-auto overscroll-contain">
-          {[...here, ...elsewhere].map((note) => (
-            <NoteCard key={note.id} note={note} elsewhere={note.page !== page} />
-          ))}
-        </ul>
-      )}
+      <Messages />
+      {view === "changes" ? <Changes /> : <NoteList quiet={editing} />}
     </aside>
   )
 }

@@ -6,7 +6,7 @@ import { writeWhole } from "../store/noteFile.ts"
 
 const prompt = `Work on the notes of the openotate MCP server until none needs you.
 Call watch with timeoutSeconds 1. For each note: acknowledge it, change the code, and hand it back with feedback. Then call watch again, and stop when it returns an empty list.
-Nobody reads your messages here. You cannot run commands. When a note needs a package or a component that is not there, read the page the owner gave, if any, with read_page, and call install: do not write that code yourself, and end when it says the owner has to answer. After an install, read the new files; a component can need others of the same registry.
+Nobody reads your messages here. You cannot run commands. When a note needs a package or a component that is not there, read the page the owner gave, if any, with read_page, and call install: do not write that code yourself, and end when it says the owner has to answer. A component that is already in the site needs no install. After an install, read the new files; a component can need others of the same registry.
 When a note is not clear, use ask.
 Write to the owner in the language of the note.`
 

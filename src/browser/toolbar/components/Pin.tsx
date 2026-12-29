@@ -2,8 +2,10 @@ import { cn } from "cn"
 import type { Note } from "../../../shared/note.ts"
 import { findTarget } from "../page/findTarget.ts"
 import { follow } from "../page/follow.ts"
+import { role } from "../stores/editor.ts"
 import { useTexts } from "../stores/language.ts"
 import { $openNote } from "../stores/picking.ts"
+import { $view } from "../stores/view.ts"
 import { lookOf } from "./status.ts"
 
 /** Marks the element of a note on the page; hidden while the element is not there. */
@@ -15,7 +17,10 @@ export function Pin({ note, number }: { note: Note; number: number }) {
     <button
       type="button"
       aria-label={t.pin(number, t.status[label], note.comment)}
-      onClick={() => $openNote.set(note.id)}
+      onClick={() => {
+        $openNote.set(note.id)
+        if (role === "site") $view.set("notes")
+      }}
       ref={(pin) => {
         if (!pin || !target) return
         return follow(

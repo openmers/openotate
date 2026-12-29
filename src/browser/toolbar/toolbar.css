@@ -17,6 +17,7 @@
   --color-background: oklch(0.17 0.005 285);
   --color-foreground: oklch(0.95 0 0);
   --color-card: oklch(0.21 0.006 285);
+  --color-canvas: oklch(0.27 0 0);
   --color-primary: oklch(0.93 0 0);
   --color-primary-foreground: oklch(0.2 0.005 285);
   --color-secondary: oklch(0.29 0.006 285);

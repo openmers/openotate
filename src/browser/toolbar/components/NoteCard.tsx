@@ -4,6 +4,7 @@ import { useState } from "react"
 import { actions } from "../../../shared/actions.ts"
 import type { Note } from "../../../shared/note.ts"
 import { hasDraft } from "../stores/drafts.ts"
+import { frameName, role } from "../stores/editor.ts"
 import { viewFile } from "../stores/files.ts"
 import { useTexts } from "../stores/language.ts"
 import { actOnNote, removeNotes } from "../stores/notes.ts"
@@ -47,7 +48,11 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
         )}
       </div>
       {elsewhere && (
-        <a href={note.page} className="text-xs underline">
+        <a
+          href={note.page}
+          target={role === "editor" ? frameName : undefined}
+          className="text-xs underline"
+        >
           {note.page}
         </a>
       )}

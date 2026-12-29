@@ -5,33 +5,32 @@ import { describeElement } from "../page/describeElement.ts"
 import { setShownText, shownText } from "../page/openTextEditor.ts"
 import { sourceOf } from "../page/source.ts"
 import { texts } from "./language.ts"
-import { $error, addNote, currentPage, request } from "./notes.ts"
+import { addNote, currentPage, request } from "./notes.ts"
+import { sharedAtom } from "./shared.ts"
 
 type Change = { text: Text; edit: TextEdit }
 
-const key = "openotate:editing"
 /** Whether a click changes a text instead of leaving a note. */
-export const $editing = atom(sessionStorage.getItem(key) === "true")
+export const $editing = sharedAtom("editing", false)
 /** The last change that could not be written right away. */
 export const $unwritten = atom<
-  { kind: "choose"; change: Change; places: TextPlace[] } | { kind: "note" } | null
+  { kind: "choose"; change: Change; places: TextPlace[] } | { kind: "note" | "empty" } | null
 >(null)
+$editing.listen(() => $unwritten.set(null))
 
 /** Changes sent to the dev server that it did not answer yet. */
 const sent = new Map<number, Change>()
 let lastId = 0
 
 export function toggleEditing(): void {
-  $unwritten.set(null)
   $editing.set(!$editing.get())
-  sessionStorage.setItem(key, String($editing.get()))
 }
 
 /** Shows the new text at once and has it written in the code. */
 export function changeText(text: Text, after: string): void {
   $unwritten.set(null)
   if (!after) {
-    $error.set(texts().cannotBeEmpty)
+    $unwritten.set({ kind: "empty" })
     return
   }
   const source = text.parentElement && sourceOf(text.parentElement)
