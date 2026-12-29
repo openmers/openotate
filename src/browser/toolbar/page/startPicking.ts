@@ -1,3 +1,5 @@
+import { role } from "../stores/editor.ts"
+import { inspect } from "../stores/inspecting.ts"
 import { $hovered, $picked, cancelPick, pick, togglePick } from "../stores/picking.ts"
 import { listen } from "./listen.ts"
 import { isToolbar, pageElement } from "./pageElement.ts"
@@ -31,7 +33,10 @@ export function startPicking(): () => void {
     const element = $hovered.get() ?? pageElement(event.target)
     if (!element) return
     if (event.shiftKey) togglePick(element)
-    else if ($picked.get().length === 0) pick(element)
+    else if ($picked.get().length === 0) {
+      pick(element)
+      if (role === "site") inspect(element)
+    }
   })
 
   // A dialog of the page that keeps focus inside would take it away from the note being written.

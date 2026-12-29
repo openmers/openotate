@@ -1,4 +1,4 @@
-import { sayAboutPage } from "../../stores/editor.ts"
+import { sayInSite } from "../../stores/editor.ts"
 import { useTexts } from "../../stores/language.ts"
 import { NoteList } from "../NoteList.tsx"
 import { TextForm } from "../TextForm.tsx"
@@ -14,7 +14,12 @@ export function Chat() {
         <NoteList quiet={false} />
       </div>
       <div className="border-t p-3">
-        <TextForm draft="page" label={t.sayAboutPage} submit={t.send} onSubmit={sayAboutPage} />
+        <TextForm
+          draft="page"
+          label={t.sayAboutPage}
+          submit={t.send}
+          onSubmit={(text) => sayInSite(text)}
+        />
       </div>
     </>
   )

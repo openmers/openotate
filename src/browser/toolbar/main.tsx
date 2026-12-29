@@ -16,6 +16,7 @@ import { keepPicked } from "./stores/keepPicked.ts"
 import { $language } from "./stores/language.ts"
 import { connectLibrary } from "./stores/library.ts"
 import { connectNotes } from "./stores/notes.ts"
+import { connectStyling } from "./stores/styling.ts"
 import { Toolbar } from "./Toolbar.tsx"
 
 const openKey = "openotate:open"
@@ -49,6 +50,7 @@ export default defineToolbarApp({
     connectFiles(server)
     connectLibrary(server)
     connectNotes(server)
+    connectStyling(server)
     if (role === "site") becomeSite()
     $language.subscribe((language) => {
       container.lang = language

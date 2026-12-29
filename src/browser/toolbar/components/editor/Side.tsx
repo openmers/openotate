@@ -3,6 +3,7 @@ import {
   BlocksIcon,
   FilesIcon,
   HistoryIcon,
+  LayersIcon,
   type LucideIcon,
   MessageSquareIcon,
   SettingsIcon,
@@ -16,10 +17,12 @@ import { Settings } from "../Settings.tsx"
 import { Button } from "../ui/button.tsx"
 import { Chat } from "./Chat.tsx"
 import { Components } from "./Components.tsx"
+import { Layers } from "./Layers.tsx"
 import { Pages } from "./Pages.tsx"
 
 const icons: Record<View, LucideIcon> = {
   components: BlocksIcon,
+  layers: LayersIcon,
   notes: MessageSquareIcon,
   pages: FilesIcon,
   changes: HistoryIcon,
@@ -58,6 +61,7 @@ export function Side() {
         </header>
         <Messages />
         {view === "components" && <Components />}
+        {view === "layers" && <Layers />}
         {view === "notes" && <Chat />}
         {view === "pages" && <Pages />}
         {view === "changes" && <Changes />}

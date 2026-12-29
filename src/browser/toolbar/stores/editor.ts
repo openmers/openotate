@@ -34,9 +34,12 @@ export const $frame = atom<HTMLIFrameElement | null>(null)
 
 const sayEvent = "openotate:say"
 
-/** Leaves a note about the whole page that is open in the editor. */
-export const sayAboutPage = (text: string): void => {
-  $frame.get()?.contentWindow?.dispatchEvent(new CustomEvent(sayEvent, { detail: text }))
+type Said = { comment: string; element: Element | null }
+
+/** Leaves a note about an element of the site, or about the whole page that is open. */
+export const sayInSite = (comment: string, element: Element | null = null): void => {
+  const detail: Said = { comment, element }
+  $frame.get()?.contentWindow?.dispatchEvent(new CustomEvent(sayEvent, { detail }))
 }
-export const onSay = (handle: (text: string) => void): void =>
-  addEventListener(sayEvent, (event) => handle((event as CustomEvent<string>).detail))
+export const onSay = (handle: (said: Said) => void): void =>
+  addEventListener(sayEvent, (event) => handle((event as CustomEvent<Said>).detail))

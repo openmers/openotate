@@ -6,8 +6,9 @@ import { FileViewer } from "./components/FileViewer.tsx"
 import { Outline } from "./components/Outline.tsx"
 import { Panel } from "./components/Panel.tsx"
 import { Pin } from "./components/Pin.tsx"
-import { role } from "./stores/editor.ts"
+import { $trying, role } from "./stores/editor.ts"
 import { $viewed } from "./stores/files.ts"
+import { $inspected } from "./stores/inspecting.ts"
 import { $pageNotes } from "./stores/notes.ts"
 import { $hovered, $picked } from "./stores/picking.ts"
 
@@ -16,6 +17,8 @@ export function Toolbar() {
   const picked = useStore($picked)
   const notes = useStore($pageNotes)
   const viewed = useStore($viewed)
+  const inspected = useStore($inspected)
+  const trying = useStore($trying)
   const [first] = picked
   if (role === "editor") {
     return (
@@ -27,6 +30,7 @@ export function Toolbar() {
   }
   return (
     <>
+      {inspected && !trying && !picked.includes(inspected) && <Outline element={inspected} />}
       {hovered && <Outline element={hovered} />}
       {picked.map((element, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: elements have no id, and are only added at the end

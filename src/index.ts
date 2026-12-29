@@ -18,6 +18,9 @@ import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
 import { openFile } from "./node/openFile.ts"
 import { stampPlugin } from "./node/stampPlugin.ts"
 import { NoteStore } from "./node/store/NoteStore.ts"
+import { editElement } from "./node/style/editElement.ts"
+import { readElement } from "./node/style/readElement.ts"
+import { readTheme } from "./node/style/readTheme.ts"
 import type { Library } from "./shared/library.ts"
 import { mcpPath } from "./shared/protocol.ts"
 
@@ -99,18 +102,16 @@ export default function openotate({ components }: Options = {}): AstroIntegratio
           worker.connect(urlOf(address.port), isLoopback(address.address))
         })
         httpServer?.once("close", worker.stop)
+        const writeAsOwner = (file: string, before: string, after: string) => {
+          fs.writeFileSync(path.join(root, file), after)
+          log.add("owner", null, new Map([[file, before]]), new Map([[file, after]]))
+        }
         connectToolbar(
           toolbar,
           store,
           detailsReader(root, srcDir, (message) => logger.warn(message)),
           (source) => openFile(root, source),
-          (edit) =>
-            agent.asOwner(() =>
-              editText(root, srcDir, edit, (file, before, after) => {
-                fs.writeFileSync(path.join(root, file), after)
-                log.add("owner", null, new Map([[file, before]]), new Map([[file, after]]))
-              }),
-            ),
+          (edit) => agent.asOwner(() => editText(root, srcDir, edit, writeAsOwner)),
           worker,
           installs,
           log,
@@ -119,6 +120,11 @@ export default function openotate({ components }: Options = {}): AstroIntegratio
           {
             list: () => listFiles(root, outDir),
             show: (file) => showFile(root, outDir, file),
+          },
+          {
+            theme: () => readTheme(srcDir),
+            read: (source, slot) => readElement(root, srcDir, source, slot),
+            edit: (edit) => agent.asOwner(() => editElement(root, srcDir, edit, writeAsOwner)),
           },
         )
         server.middlewares.use(keepToolbar(server))

@@ -35,7 +35,7 @@ export function TopBar({ scale }: { scale: number }) {
     $trying.set(next.trying)
   }
   return (
-    <header className="col-span-2 grid h-11 grid-cols-[1fr_auto_1fr] items-center gap-3 px-3">
+    <header className="col-span-3 grid h-11 grid-cols-[1fr_auto_1fr] items-center gap-3 px-3">
       <p className="flex min-w-0 items-center gap-2">
         <b>Openotate</b>
         <bdi dir="ltr" className="truncate font-mono text-xs text-muted-foreground">
