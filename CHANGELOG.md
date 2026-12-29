@@ -1,5 +1,18 @@
 # openotate
 
+## 0.1.1
+
+### Patch Changes
+
+- Fixes from trying it on a site with the current shadcn:
+  
+  - The toolbar lies over an open dialog of the page, and a click in it no longer closes that dialog.
+  - The agent gets the values CSS variables have on the page, such as `--primary` and your own `--radius`, instead of Tailwind's defaults.
+  - The agent gets the variant and size of components that do not write them on the page.
+  - A note says "Needs your answer" when the agent asked something.
+  - The panel says so when no editor could be opened and while a note is being added.
+  - The toolbar stays open when the page reloads.
+
 ## 0.1.0
 
 ### Minor Changes
