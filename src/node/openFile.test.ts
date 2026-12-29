@@ -36,3 +36,14 @@ test("says so when the file or the editor is not there", async () => {
   await expect(openFile(dir, "gone.astro:1:1")).rejects.toThrow("not there any more")
   await expect(openFile(dir, "a.astro:1:1")).rejects.toThrow("Could not open a.astro")
 })
+
+test("starts an installed editor when none runs", async () => {
+  const asked = useEditor("subl")
+  vi.stubEnv("LAUNCH_EDITOR", undefined)
+  vi.stubEnv("VISUAL", undefined)
+  vi.stubEnv("EDITOR", undefined)
+  // Also hides `ps`, so an editor that runs on this computer is not found.
+  vi.stubEnv("PATH", dir)
+  openFile(dir, "a.astro:11:5").catch(() => {})
+  await vi.waitFor(() => expect(asked()).toBe(`${path.join(dir, "a.astro")}:11:5`))
+})

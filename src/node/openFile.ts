@@ -3,6 +3,19 @@ import fs from "node:fs"
 import path from "node:path"
 import launchEditor from "launch-editor"
 
+/** Editors that are looked for when none runs, the ones that open an installed copy first. */
+const editors = [
+  "code",
+  "cursor",
+  "windsurf",
+  "antigravity",
+  "codium",
+  "zed",
+  "subl",
+  "webstorm",
+  "kate",
+]
+
 /**
  * Opens `file:line:column` in the editor that runs on this computer.
  *
@@ -17,19 +30,33 @@ export function openFile(root: string, source: string): Promise<never> {
     const fail = () =>
       reject(
         new Error(
-          `Could not open ${file}. Start your editor first, or start the dev server with LAUNCH_EDITOR set to its command.`,
+          `Could not open ${file}: no editor was found. Start your editor first, or start the dev server with LAUNCH_EDITOR set to its command.`,
         ),
       )
     // launch-editor does not know Kate: it would open the line and the column as files.
     const openInKate = (kate: string) =>
       launchEditor(full, `"${kate}" -l ${line} -c ${column}`, fail)
 
-    if (chosen && /^(kate|kwrite)$/.test(path.basename(chosen))) openInKate(chosen)
-    else
-      launchEditor(`${full}:${line}:${column}`, () =>
-        !chosen && kateRuns() ? openInKate("kate") : fail(),
-      )
+    const open = (editor: string) =>
+      /^(kate|kwrite)$/.test(path.basename(editor))
+        ? openInKate(editor)
+        : launchEditor(`${full}:${line}:${column}`, `"${editor}"`, fail)
+
+    if (chosen) return open(chosen)
+    // One that runs, else one that is installed.
+    launchEditor(`${full}:${line}:${column}`, () => {
+      const editor = kateRuns() ? "kate" : editors.find(isInstalled)
+      if (editor) open(editor)
+      else fail()
+    })
   })
+}
+
+function isInstalled(command: string): boolean {
+  const endings = process.platform === "win32" ? [".exe", ".cmd"] : [""]
+  return (process.env.PATH ?? "")
+    .split(path.delimiter)
+    .some((folder) => endings.some((ending) => fs.existsSync(path.join(folder, command + ending))))
 }
 
 function kateRuns(): boolean {
