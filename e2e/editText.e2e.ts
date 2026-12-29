@@ -1,9 +1,18 @@
 import { readFileSync, writeFileSync } from "node:fs"
-import { test } from "@e2e-dev/web"
+import { type Browser, test } from "@e2e-dev/web"
 import { expect } from "e2e"
 
 const file = "playground/src/components/Texts.tsx"
 const read = () => readFileSync(file, "utf8")
+
+/** Saves what is typed and waits for the page to have the new code: it would end the next typing. */
+async function save(browser: Browser): Promise<void> {
+  const loads =
+    "performance.getEntriesByType('resource').filter((one) => /Texts\\.tsx\\?.*t=/.test(one.name)).length"
+  const before = Number(await browser.evaluate(loads))
+  await browser.keyboard.press("Enter")
+  await expect.poll(async () => Number(await browser.evaluate(loads))).toBeGreaterThan(before)
+}
 const clicks = "document.querySelector('p').textContent"
 
 test("a text typed on the page is written in the code", async ({ app, browser, screen }) => {
@@ -24,7 +33,7 @@ test("a text typed on the page is written in the code", async ({ app, browser, s
     const clicked = await browser.evaluate(clicks)
     await screen.getByRole("button", { name: "Order now" }).click()
     await browser.keyboard.type(" or later")
-    await browser.keyboard.press("Enter")
+    await save(browser)
     await expect.poll(read).toContain(">Order now or later</Button>")
     await expect(screen.getByRole("button", { name: "Order now or later" })).toBeVisible()
     expect(await browser.evaluate(clicks)).toBe(clicked)
@@ -38,7 +47,7 @@ test("a text typed on the page is written in the code", async ({ app, browser, s
     // From an array, so not in the element itself.
     await screen.getByRole("heading", { name: "Large" }).click()
     await browser.keyboard.type("st")
-    await browser.keyboard.press("Enter")
+    await save(browser)
     await expect.poll(read).toContain('name: "Largest"')
     expect(read()).toContain('name: "Small"')
 
@@ -50,6 +59,35 @@ test("a text typed on the page is written in the code", async ({ app, browser, s
     await expect.poll(read).toContain('{ name: "Largest", action: "Pick it" }')
     expect(read()).toContain('{ name: "Small", action: "Pick" }')
     await app.screenshot("edited")
+  } finally {
+    writeFileSync(file, code)
+  }
+})
+
+test("one of two changes is undone and the other stays", async ({ app, browser, screen }) => {
+  await app.open("/texts")
+  await screen.getByRole("button", { name: "Openotate" }).click()
+  await screen.getByRole("button", { name: "Edit text" }).click()
+  const code = read()
+  try {
+    await screen.getByRole("heading", { name: "Small" }).click()
+    await browser.keyboard.type("er")
+    await save(browser)
+    await expect.poll(read).toContain('name: "Smaller"')
+    await screen.getByRole("heading", { name: "Large" }).click()
+    await browser.keyboard.type("st")
+    await save(browser)
+    await expect.poll(read).toContain('name: "Largest"')
+
+    await screen.getByRole("button", { name: "Changes" }).click()
+    const change = screen
+      .getByRole("list", { name: "Changes" })
+      .getByRole("listitem")
+      .filter({ hasText: "Smaller" })
+    await change.getByRole("button", { name: "Undo" }).click()
+    await expect(change).toContainText("Undone")
+    expect(read()).toBe(code.replace('name: "Large"', 'name: "Largest"'))
+    await expect(screen.getByRole("heading", { name: "Small", exact: true })).toBeVisible()
   } finally {
     writeFileSync(file, code)
   }
