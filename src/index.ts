@@ -21,6 +21,7 @@ import { NoteStore } from "./node/store/NoteStore.ts"
 import { editElement } from "./node/style/editElement.ts"
 import { readElement } from "./node/style/readElement.ts"
 import { readTheme } from "./node/style/readTheme.ts"
+import { editVariable } from "./node/style/themeVariables.ts"
 import type { Library } from "./shared/library.ts"
 import { mcpPath } from "./shared/protocol.ts"
 
@@ -122,9 +123,11 @@ export default function openotate({ components }: Options = {}): AstroIntegratio
             show: (file) => showFile(root, outDir, file),
           },
           {
-            theme: () => readTheme(srcDir),
+            theme: () => readTheme(root, srcDir),
             read: (source, slot) => readElement(root, srcDir, source, slot),
             edit: (edit) => agent.asOwner(() => editElement(root, srcDir, edit, writeAsOwner)),
+            setVariable: (edit) =>
+              agent.asOwner(() => editVariable(root, srcDir, edit, writeAsOwner)),
           },
         )
         server.middlewares.use(keepToolbar(server))

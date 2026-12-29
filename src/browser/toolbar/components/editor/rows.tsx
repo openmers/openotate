@@ -140,7 +140,7 @@ export function ColorRow({ label, hint, value, colors, choose, none }: ColorProp
 }
 
 /** The editor lies over a page of the site, so the variables of its theme are known here too. */
-function Swatch({ color, large }: { color: string | undefined; large?: boolean }) {
+export function Swatch({ color, large }: { color: string | undefined; large?: boolean }) {
   return (
     <span
       style={{ background: color }}

@@ -137,6 +137,11 @@ export const en = {
     `This line of code draws ${n} elements here. A change is for all of them.`,
   /** The note for a change that cannot be written in the code. */
   setTo: (l: string, v: string | null) => (v ? `Set ${l} to ${v}` : `Take away ${l}`),
+  theme: "Theme",
+  themeHelp:
+    "The values of your own theme, written in your style sheet. A change is for the whole site.",
+  pickColor: (n: string, b: string) => `Color of ${n} in ${b}`,
+  notAValue: (v: string) => `“${v}” is not a value CSS knows.`,
   status: {
     pending: "Open",
     acknowledged: "In progress",

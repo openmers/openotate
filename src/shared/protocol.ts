@@ -3,7 +3,14 @@ import type { OwnerAction } from "./actions.ts"
 import type { Change } from "./change.ts"
 import { type Library, libraries } from "./library.ts"
 import { type NewNote, type Note, newNoteSchema } from "./note.ts"
-import { type ElementCode, type ElementEdit, elementEditSchema, type Theme } from "./style.ts"
+import {
+  type ElementCode,
+  type ElementEdit,
+  elementEditSchema,
+  type Theme,
+  type VariableEdit,
+  variableEditSchema,
+} from "./style.ts"
 
 /** Where the agent connects, on the Astro dev server. */
 export const mcpPath = "/__openotate/mcp"
@@ -60,6 +67,7 @@ export type ToServer = {
   "openotate:theme": Record<string, never>
   "openotate:inspect": { source: string; slot: string | null }
   "openotate:change": ElementEdit
+  "openotate:setVariable": VariableEdit
 }
 export type ToToolbar = {
   "openotate:notes": { notes: readonly Note[] }
@@ -97,4 +105,5 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:theme": z.object({}),
   "openotate:inspect": z.object({ source: z.string(), slot: z.string().nullable() }),
   "openotate:change": elementEditSchema,
+  "openotate:setVariable": variableEditSchema,
 }

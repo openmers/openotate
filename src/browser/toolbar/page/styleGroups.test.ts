@@ -9,6 +9,7 @@ const groups = styleGroups({
   radii: ["lg", ""].map(token),
   shadows: ["sm", ""].map(token),
   screens: ["sm", "md"].map(token),
+  variables: [],
 })
 const group = (name: StyleName) => {
   const found = groups.find((one) => one.name === name)

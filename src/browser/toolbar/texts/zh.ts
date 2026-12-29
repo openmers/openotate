@@ -129,6 +129,10 @@ export const zh: Texts = {
   },
   drawnTimes: (n) => `这行代码在这里画出 ${n} 个元素，修改会用于全部。`,
   setTo: (l, v) => (v ? `把${l}设为 ${v}` : `去掉${l}`),
+  theme: "主题",
+  themeHelp: "你自己主题的值，直接写入样式表。修改会用于整个网站。",
+  pickColor: (n, b) => `${b} 中 ${n} 的颜色`,
+  notAValue: (v) => `“${v}”不是 CSS 认识的值。`,
   status: {
     pending: "未处理",
     acknowledged: "处理中",

@@ -8,7 +8,7 @@ import {
   type ToToolbar,
   toServerSchemas,
 } from "../shared/protocol.ts"
-import type { ElementCode, ElementEdit, Theme } from "../shared/style.ts"
+import type { ElementCode, ElementEdit, Theme, VariableEdit } from "../shared/style.ts"
 import type { ChangeLog } from "./changes/ChangeLog.ts"
 import type { ClaudeWorker } from "./claude/claudeWorker.ts"
 import type { Installer } from "./install/installer.ts"
@@ -38,6 +38,7 @@ export function connectToolbar(
     theme: () => Promise<Theme | null>
     read: (source: string, slot: string | null) => ElementCode | null
     edit: (edit: ElementEdit) => boolean
+    setVariable: (edit: VariableEdit) => void
   },
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
@@ -86,6 +87,7 @@ export function connectToolbar(
   on("openotate:change", (edit) =>
     send("openotate:changed", { id: edit.id, written: style.edit(edit) }),
   )
+  on("openotate:setVariable", (edit) => style.setVariable(edit))
   store.onChange(sendNotes)
   claude.onChange(sendClaude)
   log.onChange(sendChanges)

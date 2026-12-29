@@ -132,6 +132,10 @@ export const tr: Texts = {
   },
   drawnTimes: (n) => `Bu kod satırı sayfada ${n} öğe çiziyor. Değişiklik hepsine uygulanır.`,
   setTo: (l, v) => (v ? `${l}: ${v} olsun` : `${l} ayarını kaldır`),
+  theme: "Tema",
+  themeHelp: "Kendi temanın değerleri, stil dosyana yazılır. Değişiklik bütün siteye uygulanır.",
+  pickColor: (n, b) => `${n} rengi, ${b}`,
+  notAValue: (v) => `“${v}” CSS'in tanıdığı bir değer değil.`,
   status: {
     pending: "Açık",
     acknowledged: "Çalışılıyor",

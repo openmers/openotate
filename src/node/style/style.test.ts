@@ -113,7 +113,7 @@ test("changes the component an element is drawn for", () => {
 })
 
 test("reads the theme of the site, without the colors Tailwind comes with", async () => {
-  const theme = await readTheme(path.resolve("playground/src"))
+  const theme = await readTheme(path.resolve("playground"), path.resolve("playground/src"))
   expect(theme?.colors).toEqual([
     { name: "brand", value: "oklch(0.6 0.2 260)" },
     { name: "primary", value: "var(--primary)" },
@@ -121,5 +121,5 @@ test("reads the theme of the site, without the colors Tailwind comes with", asyn
   expect(theme?.radii).toContainEqual({ name: "lg", value: "var(--radius)" })
   expect(theme?.sizes.map(({ name }) => name)).toContain("sm")
   expect(theme?.screens[0]).toEqual({ name: "sm", value: "40rem" })
-  expect(await readTheme(root)).toBe(null)
+  expect(await readTheme(root, root)).toBe(null)
 })

@@ -138,6 +138,11 @@ export const fr: Texts = {
   },
   drawnTimes: (n) => `Cette ligne de code dessine ${n} éléments ici. Le changement vaut pour tous.`,
   setTo: (l, v) => (v ? `Mets ${l} à ${v}` : `Retire ${l}`),
+  theme: "Thème",
+  themeHelp:
+    "Les valeurs de votre thème, écrites dans votre feuille de style. Un changement vaut pour tout le site.",
+  pickColor: (n, b) => `Couleur de ${n} dans ${b}`,
+  notAValue: (v) => `« ${v} » n’est pas une valeur connue de CSS.`,
   status: {
     pending: "Ouverte",
     acknowledged: "En cours",

@@ -138,6 +138,11 @@ export const es: Texts = {
   },
   drawnTimes: (n) => `Esta línea de código dibuja ${n} elementos aquí. El cambio vale para todos.`,
   setTo: (l, v) => (v ? `Pon ${l} en ${v}` : `Quita ${l}`),
+  theme: "Tema",
+  themeHelp:
+    "Los valores de tu propio tema, escritos en tu hoja de estilos. Un cambio vale para todo el sitio.",
+  pickColor: (n, b) => `Color de ${n} en ${b}`,
+  notAValue: (v) => `«${v}» no es un valor que CSS conozca.`,
   status: {
     pending: "Abierta",
     acknowledged: "En curso",

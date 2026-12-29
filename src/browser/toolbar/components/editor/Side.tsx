@@ -6,6 +6,7 @@ import {
   LayersIcon,
   type LucideIcon,
   MessageSquareIcon,
+  PaletteIcon,
   SettingsIcon,
 } from "lucide-react"
 import { useTexts } from "../../stores/language.ts"
@@ -19,12 +20,14 @@ import { Chat } from "./Chat.tsx"
 import { Components } from "./Components.tsx"
 import { Layers } from "./Layers.tsx"
 import { Pages } from "./Pages.tsx"
+import { ThemeEditor } from "./ThemeEditor.tsx"
 
 const icons: Record<View, LucideIcon> = {
   components: BlocksIcon,
   layers: LayersIcon,
   notes: MessageSquareIcon,
   pages: FilesIcon,
+  theme: PaletteIcon,
   changes: HistoryIcon,
   settings: SettingsIcon,
 }
@@ -64,6 +67,7 @@ export function Side() {
         {view === "layers" && <Layers />}
         {view === "notes" && <Chat />}
         {view === "pages" && <Pages />}
+        {view === "theme" && <ThemeEditor />}
         {view === "changes" && <Changes />}
         {view === "settings" && <Settings />}
       </aside>
