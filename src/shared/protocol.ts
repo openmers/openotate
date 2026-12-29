@@ -26,6 +26,9 @@ export type EditResult =
   /** The code does not have the text as it is on the page. */
   | { kind: "unknown" }
 
+/** Whether Claude Code starts on its own for new notes, and how that goes. */
+export type ClaudeState = { on: boolean; working: boolean; error: string | null }
+
 /** Messages between the toolbar and the dev server, by event name. */
 export type ToServer = {
   "openotate:hello": Record<string, never>
@@ -34,11 +37,13 @@ export type ToServer = {
   "openotate:remove": { ids: string[] }
   "openotate:open": { source: string }
   "openotate:edit": TextEdit
+  "openotate:claude": { on: boolean }
 }
 export type ToToolbar = {
   "openotate:notes": { notes: readonly Note[] }
   "openotate:error": { message: string }
   "openotate:edited": { id: number; result: EditResult }
+  "openotate:claude": ClaudeState
 }
 
 export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } = {
@@ -52,4 +57,5 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:remove": z.object({ ids: z.array(z.string()) }),
   "openotate:open": z.object({ source: z.string() }),
   "openotate:edit": textEditSchema,
+  "openotate:claude": z.object({ on: z.boolean() }),
 }

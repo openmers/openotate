@@ -6,6 +6,7 @@ import {
   type ToToolbar,
   toServerSchemas,
 } from "../shared/protocol.ts"
+import type { ClaudeWorker } from "./claude/claudeWorker.ts"
 import type { NoteStore } from "./store/NoteStore.ts"
 
 /** What Astro gives an integration to talk with its toolbar app. */
@@ -21,10 +22,12 @@ export function connectToolbar(
   addDetails: (targets: NewNote["targets"]) => Promise<Note["targets"]>,
   openFile: (source: string) => Promise<never>,
   editText: (edit: TextEdit) => EditResult,
+  claude: ClaudeWorker,
 ): void {
   const send = <K extends keyof ToToolbar>(event: K, payload: ToToolbar[K]) =>
     toolbar.send(event, payload)
   const sendNotes = () => send("openotate:notes", { notes: store.list() })
+  const sendClaude = () => send("openotate:claude", claude.state())
 
   const on = <K extends keyof ToServer>(event: K, handle: (payload: ToServer[K]) => unknown) =>
     toolbar.on<unknown>(event, async (data) => {
@@ -35,7 +38,10 @@ export function connectToolbar(
       }
     })
 
-  on("openotate:hello", sendNotes)
+  on("openotate:hello", () => {
+    sendNotes()
+    sendClaude()
+  })
   on("openotate:add", async (note) =>
     store.add({ ...note, targets: await addDetails(note.targets) }),
   )
@@ -43,5 +49,7 @@ export function connectToolbar(
   on("openotate:remove", ({ ids }) => store.remove(ids))
   on("openotate:open", ({ source }) => openFile(source))
   on("openotate:edit", (edit) => send("openotate:edited", { id: edit.id, result: editText(edit) }))
+  on("openotate:claude", ({ on }) => claude.turn(on))
   store.onChange(sendNotes)
+  claude.onChange(sendClaude)
 }

@@ -1,10 +1,12 @@
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
+import { type ClaudeWorker, claudeWorker } from "./node/claude/claudeWorker.ts"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { detailsReader } from "./node/describe/detailsReader.ts"
 import { editText } from "./node/edit/editText.ts"
 import { followCode } from "./node/follow/followCode.ts"
+import { isLoopback } from "./node/mcp/isLocalRequest.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
 import { openFile } from "./node/openFile.ts"
 import { stampPlugin } from "./node/stampPlugin.ts"
@@ -20,6 +22,7 @@ const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 export default function openotate(): AstroIntegration {
   let root = ""
   let srcDir = ""
+  let claude: ClaudeWorker | null = null
   return {
     name: "openotate",
     hooks: {
@@ -46,12 +49,15 @@ export default function openotate(): AstroIntegration {
           logger.warn(message),
         )
         followCode(root, store, server.watcher, path.join(root, ".openotate/code.json"))
+        claude = claudeWorker(root, store, path.join(root, ".openotate/settings.json"))
+        server.httpServer?.once("close", claude.stop)
         connectToolbar(
           toolbar,
           store,
           detailsReader(root, srcDir, (message) => logger.warn(message)),
           (source) => openFile(root, source),
           (edit) => editText(root, srcDir, edit),
+          claude,
         )
         server.middlewares.use(
           mcpPath,
@@ -60,6 +66,7 @@ export default function openotate(): AstroIntegration {
       },
       "astro:server:start": ({ address, logger }) => {
         const url = `http://localhost:${address.port}${mcpPath}`
+        claude?.connect(url, isLoopback(address.address))
         logger.info(`Agents connect at ${url}`)
         logger.info(`Claude Code: claude mcp add --transport http openotate ${url}`)
       },

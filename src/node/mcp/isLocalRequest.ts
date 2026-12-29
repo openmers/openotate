@@ -3,6 +3,9 @@ import type { IncomingHttpHeaders } from "node:http"
 const loopbackAddress = /^(::1|(::ffff:)?127\.\d+\.\d+\.\d+)$/
 const loopbackName = /^(localhost|.+\.localhost|127\.\d+\.\d+\.\d+|\[::1\])$/
 
+/** Whether only this computer can use the address. */
+export const isLoopback = (address: string): boolean => loopbackAddress.test(address)
+
 /**
  * Whether a request comes from a program on this computer and not from a web page.
  *
@@ -15,7 +18,7 @@ export function isLocalRequest(request: {
 }): boolean {
   const { host = "", origin } = request.headers
   return (
-    loopbackAddress.test(request.socket.remoteAddress ?? "") &&
+    isLoopback(request.socket.remoteAddress ?? "") &&
     loopbackName.test(host.replace(/:\d+$/, "").toLowerCase()) &&
     (origin === undefined || origin === `http://${host}` || origin === `https://${host}`)
   )
