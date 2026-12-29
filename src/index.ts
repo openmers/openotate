@@ -20,6 +20,8 @@ import { mcpPath } from "./shared/protocol.ts"
 
 const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14l4-4h4"/><path d="m13 13 8 3-3.5 1.5L16 21z"/></svg>`
 
+const contentConfig = /(^|\/)content(\.config|\/config)\.[cm]?[jt]s$/
+
 /**
  * Lets you leave notes on elements of the dev site and gives them to a coding agent over MCP, with
  * the source line of each element. Adds nothing to a build.
@@ -51,12 +53,22 @@ export default function openotate(): AstroIntegration {
           },
         })
       },
-      "astro:server:setup": ({ server, toolbar, logger }) => {
+      "astro:server:setup": ({ server, toolbar, logger, refreshContent }) => {
         const store = new NoteStore(path.join(root, ".openotate/notes.json"), (message) =>
           logger.warn(message),
         )
         followCode(root, store, server.watcher, path.join(root, ".openotate/code.json"))
         const log = new ChangeLog(root, path.join(root, ".openotate/changes.json"))
+        log.onChange(({ files }) => {
+          if (!files.some(({ file }) => contentConfig.test(file))) return
+          // Between a change of the schema and of the entries they do not fit, and Astro then has no
+          // content at all until it is told to look again.
+          // shortcut: Astro ignores this while it still reads the schema and does not say so; wait
+          // for that instead of a second, once an integration can.
+          setTimeout(() => {
+            refreshContent?.({}).catch((error) => logger.warn(String(error)))
+          }, 1000).unref()
+        })
         const agent = recordAgent(store, log, () => readSite(root, outDir))
         const worker = claudeWorker(root, store, path.join(root, ".openotate/settings.json"))
         claude = worker

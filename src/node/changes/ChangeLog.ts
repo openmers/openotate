@@ -13,7 +13,7 @@ export class ChangeLog {
   #root: string
   #file: string
   #changes: readonly Change[]
-  #listeners: (() => void)[] = []
+  #listeners: ((change: Change) => void)[] = []
 
   constructor(root: string, file: string) {
     this.#root = root
@@ -44,7 +44,7 @@ export class ChangeLog {
       files,
       state: "made",
     }
-    this.#save([change, ...this.#changes].slice(0, longest))
+    this.#save([change, ...this.#changes].slice(0, longest), change)
   }
 
   /** Undoes all of a change or, when a part of it changed again since, nothing. */
@@ -64,10 +64,14 @@ export class ChangeLog {
       }
     }
     const state = possible ? "undone" : "blocked"
-    this.#save(this.#changes.map((one) => (one === change ? { ...one, state } : one)))
+    this.#save(
+      this.#changes.map((one) => (one === change ? { ...one, state } : one)),
+      change,
+    )
   }
 
-  onChange(listener: () => void): void {
+  /** The listener gets the change that was made or undone. */
+  onChange(listener: (change: Change) => void): void {
     this.#listeners.push(listener)
   }
 
@@ -82,10 +86,10 @@ export class ChangeLog {
     return now === change.code ? null : undefined
   }
 
-  #save(changes: readonly Change[]): void {
+  #save(changes: readonly Change[], change: Change): void {
     writeWhole(this.#file, `${JSON.stringify(changes, null, 2)}\n`)
     this.#changes = changes
-    for (const listener of this.#listeners) listener()
+    for (const listener of this.#listeners) listener(change)
   }
 }
 
