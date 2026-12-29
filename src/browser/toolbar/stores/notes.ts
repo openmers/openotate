@@ -22,7 +22,6 @@ export function connectNotes(server: ToolbarServerHelpers): void {
     server.on(event, handle)
   on("openotate:notes", ({ notes }) => {
     $notes.set(notes)
-    $error.set(null)
     $saving.set(false)
   })
   on("openotate:error", ({ message }) => {
@@ -38,15 +37,18 @@ export function currentPage(): string {
   return location.pathname + location.search
 }
 
+/** An error stays until the owner does something else; notes also change when the agent works. */
+const request: typeof send = (event, payload) => {
+  $error.set(null)
+  send(event, payload)
+}
+
 export function addNote(note: NewNote): void {
   $saving.set(true)
-  send("openotate:add", note)
+  request("openotate:add", note)
 }
 export const actOnNote = (id: string, action: OwnerAction, text?: string): void =>
-  send("openotate:act", { id, action, text })
-export const removeNotes = (ids: string[]): void => send("openotate:remove", { ids })
+  request("openotate:act", { id, action, text })
+export const removeNotes = (ids: string[]): void => request("openotate:remove", { ids })
 /** Opens `file:line:column` in the editor of this computer. */
-export function openInEditor(source: string): void {
-  $error.set(null)
-  send("openotate:open", { source })
-}
+export const openInEditor = (source: string): void => request("openotate:open", { source })
