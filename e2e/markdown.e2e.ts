@@ -15,6 +15,9 @@ async function reloadAfter(browser: Browser, change: () => unknown): Promise<voi
   const isNew = "window.old === undefined && document.readyState === 'complete'"
   // The page can go away while it is asked.
   await expect.poll(() => browser.evaluate(isNew).catch(() => false)).toBe(true)
+  // One change of the content can load it twice, and the second time would end the next typing.
+  const settled = "performance.now() > 1500"
+  await expect.poll(() => browser.evaluate(settled).catch(() => false)).toBe(true)
 }
 const save = (browser: Browser) => reloadAfter(browser, () => browser.keyboard.press("Enter"))
 

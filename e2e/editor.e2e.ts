@@ -79,3 +79,47 @@ test("an element chosen from the layers is changed in the code", { tags }, async
   await expect(properties).toContainText("draws 2 elements")
   await screen.getByRole("button", { name: "Leave the editor" }).click()
 })
+
+test("a color of the theme is changed in the style sheet and undone", { tags }, async ({
+  app,
+  browser,
+  screen,
+}) => {
+  const file = "playground/src/global.css"
+  const read = () => readFileSync(file, "utf8")
+  await app.open("/layers")
+  await screen.getByRole("button", { name: "Openotate" }).click()
+  const panel = screen.getByRole("complementary", { name: "Notes" })
+  await panel.getByRole("button", { name: "Settings" }).click()
+  await screen.getByRole("checkbox", { name: "AI editor" }).click()
+  await screen.getByRole("button", { name: "Theme", exact: true }).click()
+  const theme = screen.getByRole("complementary", { name: "Theme" })
+  await theme.getByText("primary", { exact: true }).click()
+
+  const code = read()
+  try {
+    const field = theme.getByRole("textbox", { name: ":root" })
+    await expect(field).toHaveValue("oklch(0.205 0 0)")
+    // The window to pick a color is the browser's own, so the choice is made here.
+    await browser.evaluate(() => {
+      const canvas = document
+        .querySelector("astro-dev-toolbar")
+        ?.shadowRoot?.querySelector('astro-dev-toolbar-app-canvas[data-app-id="openotate"]')
+      const input = canvas?.shadowRoot?.querySelector<HTMLInputElement>("input[type=color]")
+      if (!input) throw new Error("No color")
+      input.value = "#aa2255"
+      return input.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+    await expect.poll(read).toContain("--primary: oklch(0.492 0.174 4.3);")
+    await expect(field).toHaveValue("oklch(0.492 0.174 4.3)")
+    await field.fill("no color")
+    await browser.keyboard.press("Enter")
+    await expect(theme.getByRole("alert")).toContainText("no color")
+
+    await screen.getByRole("button", { name: "Changes", exact: true }).click()
+    await screen.getByRole("button", { name: "Undo" }).first().click()
+    await expect.poll(read).toBe(code)
+  } finally {
+    writeFileSync(file, code)
+  }
+})
