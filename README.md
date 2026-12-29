@@ -38,6 +38,8 @@ The address has the port of your site. If you work on several sites, give each a
 3. Tell your agent: "Watch my Openotate notes and work on them."
 4. The pin shows where a note is: ○ open, ◐ in progress, ◆ to review. Reply to send it back, or resolve it. Only you can resolve a note.
 
+"Edit text" in the panel lets you change texts yourself: click one, type, press Enter, and it is written in your code. No agent is needed. When a text is in several places, you choose which one; when the code does not have it as it is on the page, such as a computed price, it becomes a note.
+
 "Pause" in the panel stops CSS animations and videos. "Copy" gives the open notes as text for an agent without MCP. A click on a source line opens it in your editor.
 
 ## What the agent gets

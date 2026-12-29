@@ -38,7 +38,7 @@ export function currentPage(): string {
 }
 
 /** An error stays until the owner does something else; notes also change when the agent works. */
-const request: typeof send = (event, payload) => {
+export const request: typeof send = (event, payload) => {
   $error.set(null)
   send(event, payload)
 }

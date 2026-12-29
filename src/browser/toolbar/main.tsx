@@ -2,8 +2,10 @@ import css from "openotate:toolbar-styles"
 import { defineToolbarApp } from "astro/toolbar"
 import { createRoot } from "react-dom/client"
 import { toolbarTag } from "./page/pageElement.ts"
+import { startEditing } from "./page/startEditing.ts"
 import { startPicking } from "./page/startPicking.ts"
 import { stayAboveDialogs } from "./page/stayAboveDialogs.ts"
+import { $editing, connectEdits } from "./stores/editing.ts"
 import { unfreeze } from "./stores/freezing.ts"
 import { keepPicked } from "./stores/keepPicked.ts"
 import { connectNotes } from "./stores/notes.ts"
@@ -35,19 +37,24 @@ export default defineToolbarApp({
     if (toolbar) stayAboveDialogs(toolbar)
 
     connectNotes(server)
+    connectEdits(server)
     const root = createRoot(container)
     let open = false
-    let stopPicking = () => {}
+    let stop = () => {}
+    const answerPointer = () => {
+      stop()
+      stop = !open ? () => {} : $editing.get() ? startEditing() : startPicking()
+    }
     app.onToggled(({ state }) => {
       // Astro says it again each time the toolbar moves to another place on the page.
       if (state === open) return
       open = state
-      stopPicking()
-      stopPicking = state ? startPicking() : () => {}
+      answerPointer()
       if (!state) unfreeze()
       sessionStorage.setItem(openKey, String(state))
       root.render(state ? <Toolbar /> : null)
     })
+    $editing.listen(answerPointer)
     // An agent that edits an `.astro` file reloads the page.
     keepPicked()
     if (sessionStorage.getItem(openKey) === "true") app.toggleState({ state: true })

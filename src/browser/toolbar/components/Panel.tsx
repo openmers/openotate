@@ -2,8 +2,10 @@ import { useStore } from "@nanostores/react"
 import { useState } from "react"
 import type { Note } from "../../../shared/note.ts"
 import { toMarkdown } from "../../../shared/toMarkdown.ts"
+import { $editing, toggleEditing } from "../stores/editing.ts"
 import { $frozen, toggleFrozen } from "../stores/freezing.ts"
 import { $error, $notes, $page, $saving, removeNotes } from "../stores/notes.ts"
+import { EditStatus } from "./EditStatus.tsx"
 import { NoteCard } from "./NoteCard.tsx"
 import { Button } from "./ui/button.tsx"
 
@@ -12,6 +14,7 @@ export function Panel() {
   const notes = useStore($notes)
   const page = useStore($page)
   const frozen = useStore($frozen)
+  const editing = useStore($editing)
   const error = useStore($error)
   const saving = useStore($saving)
   const here = notes.filter((note) => note.page === page)
@@ -27,6 +30,14 @@ export function Panel() {
     >
       <header className="flex h-10 shrink-0 items-center justify-between border-b px-3">
         <h2 className="mr-auto font-semibold">Notes</h2>
+        <Button
+          size="xs"
+          variant={editing ? "default" : "ghost"}
+          aria-pressed={editing}
+          onClick={toggleEditing}
+        >
+          Edit text
+        </Button>
         <Button
           size="xs"
           variant="ghost"
@@ -58,6 +69,7 @@ export function Panel() {
           </Button>
         )}
       </header>
+      {editing && <EditStatus />}
       {error && (
         <p role="alert" className="border-b px-3 py-2 text-destructive">
           {error}
@@ -69,9 +81,11 @@ export function Panel() {
         </p>
       )}
       {notes.length === 0 ? (
-        <p className="p-3 text-muted-foreground">
-          Click an element to leave a note. ↑ and ↓ choose the element around or inside it.
-        </p>
+        !editing && (
+          <p className="p-3 text-muted-foreground">
+            Click an element to leave a note. ↑ and ↓ choose the element around or inside it.
+          </p>
+        )
       ) : (
         <ul className="overflow-y-auto overscroll-contain">
           {[...here, ...elsewhere].map((note) => (

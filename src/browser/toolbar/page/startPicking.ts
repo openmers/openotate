@@ -1,4 +1,5 @@
 import { $hovered, $picked, cancelPick, pick, togglePick } from "../stores/picking.ts"
+import { listen } from "./listen.ts"
 import { isToolbar, pageElement } from "./pageElement.ts"
 
 /**
@@ -8,14 +9,7 @@ import { isToolbar, pageElement } from "./pageElement.ts"
  */
 export function startPicking(): () => void {
   const listening = new AbortController()
-  const on = <K extends keyof WindowEventMap>(
-    types: K[],
-    handle: (event: WindowEventMap[K]) => void,
-  ) => {
-    for (const type of types) {
-      window.addEventListener(type, handle, { capture: true, signal: listening.signal })
-    }
-  }
+  const on = listen(listening.signal)
 
   on(["pointermove"], (event) => {
     const choosing = $picked.get().length === 0 || event.shiftKey
