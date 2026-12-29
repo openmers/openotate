@@ -1,5 +1,5 @@
-import type { Found } from "./findInCode.ts"
-import { markdownPattern, writeMarkdown } from "./textForms.ts"
+import { type Found, notText } from "./findInCode.ts"
+import { markdownPattern, writeAttribute, writeMarkdown, writeString } from "./textForms.ts"
 
 const isNumber = (text: string) => /^[\d.-]+$/.test(text)
 
@@ -48,5 +48,33 @@ export function findInMarkdown(code: string, text: string): Found[] {
         // Code shows a backslash as it is.
         write: code[index - 1] === "`" ? (next: string) => next : writeMarkdown,
       })),
+  ]
+}
+
+/** Finds a text in MDX: Markdown, the attributes of components and the strings in expressions. */
+export function findInMdx(code: string, text: string): Found[] {
+  const strings = ['"', "'"].flatMap((quote) => {
+    const value = writeString(text, quote)
+    const found: Found[] = []
+    for (let at = code.indexOf(value); at >= 0; at = code.indexOf(value, at + 1)) {
+      const before = code.slice(0, at)
+      const attribute = /<[A-Za-z][^<>]*\s([\w:-]+)=$/.exec(before)?.[1]
+      // Else the quotes are part of a sentence.
+      if (attribute ? notText.test(attribute) : !/[=:([{,?]\s*$/.test(before)) continue
+      const write = attribute ? writeAttribute : writeString
+      found.push({
+        start: at,
+        end: at + value.length,
+        element: null,
+        write: (next) => write(next, quote),
+      })
+    }
+    return found
+  })
+  const markdown = findInMarkdown(code, text)
+  // A value of the frontmatter is after a `:` too.
+  return [
+    ...markdown,
+    ...strings.filter(({ start }) => markdown.every((one) => one.start !== start)),
   ]
 }

@@ -55,6 +55,15 @@ test.each([
   ["a.md", "[Tea](/) Old\n", "New", "[Tea](/) New\n"],
   ["a.md", "Run `Old` now", "a_*b*", "Run `a_*b*` now"],
   ["a.md", "Old\\\nnext", "1. a", "1\\. a\\\nnext"],
+  ["a.mdx", '---\ntitle: "Old"\n---\n', "New", '---\ntitle: "New"\n---\n'],
+  [
+    "a.mdx",
+    '<Card class="Old"\n  title="Old" />\n',
+    "New",
+    '<Card class="Old"\n  title="New" />\n',
+  ],
+  ["a.mdx", '<Card title="Old" />\n', "{a}", '<Card title={"{a}"} />\n'],
+  ["a.mdx", 'Say "Old" now\n\n{"Old"}\n', 'a "b"', 'Say "Old" now\n\n{"a \\"b\\""}\n'],
   ["a.md", "See **Old** here", "New", "See **New** here"],
 ])("writes a text the way the file needs it (%s, %s)", (name, code, after, expected) => {
   write(name, code)

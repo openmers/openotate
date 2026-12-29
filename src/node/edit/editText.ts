@@ -4,7 +4,7 @@ import { normalizePath } from "vite"
 import type { EditResult, TextEdit } from "../../shared/protocol.ts"
 import { position } from "../stamp.ts"
 import { type Found, findInCode } from "./findInCode.ts"
-import { findInJson, findInMarkdown, findInYaml } from "./findInContent.ts"
+import { findInJson, findInMarkdown, findInMdx, findInYaml } from "./findInContent.ts"
 
 type Place = Found & { file: string; code: string; place: string }
 
@@ -56,7 +56,8 @@ function findPlaces(root: string, srcDir: string, text: string): Place[] {
 
 function finderFor(name: string): ((code: string, file: string, text: string) => Found[]) | null {
   if (/\.(astro|[cm]?[jt]sx?)$/.test(name)) return findInCode
-  if (/\.mdx?$/.test(name)) return (code, _, text) => findInMarkdown(code, text)
+  if (/\.mdx$/.test(name)) return (code, _, text) => findInMdx(code, text)
+  if (/\.md$/.test(name)) return (code, _, text) => findInMarkdown(code, text)
   if (/\.ya?ml$/.test(name)) return (code, _, text) => findInYaml(code, text)
   if (/\.json$/.test(name)) return (code, _, text) => findInJson(code, text)
   return null

@@ -16,7 +16,7 @@ const isNode = (value: unknown): value is Node =>
   typeof value === "object" && value !== null && "type" in value
 
 /** Attributes that are never text on the page. */
-const notText = /^(class|className|id|key|href|src|type|slot|style|client:.*|data-.*)$/
+export const notText = /^(class|className|id|key|href|src|type|slot|style|client:.*|data-.*)$/
 
 /** Finds a text in the markup and the strings of an `.astro`, JavaScript or TypeScript file. */
 export function findInCode(code: string, file: string, text: string): Found[] {
