@@ -83,7 +83,9 @@ export const tr: Texts = {
   whichLibrary: "Hangi bileşenleri kullanmak istersin?",
   libraryLater: "İstediğin zaman değiştirebilirsin.",
   searchComponents: "Bileşen ara",
-  dragHelp: "Bileşeni sitede istediğin yere sürükle. Ajanın onu kurup oraya koyar.",
+  installed: "Sitende kurulu",
+  dragHelp:
+    "Bileşeni sitede istediğin yere sürükle, ajanın oraya koyar. Sitende olmayanı önce kurar ve bunun için senden onay ister.",
   sayAboutPage: "Bu sayfada ne değişsin?",
   send: "Gönder",
   claudeOff: "Claude kendiliğinden başlamıyor, notlar ajanın bakana kadar bekler.",

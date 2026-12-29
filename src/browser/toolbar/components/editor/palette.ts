@@ -45,6 +45,7 @@ import {
   TriangleAlertIcon,
   UserRoundIcon,
 } from "lucide-react"
+import type { Library } from "../../../../shared/library.ts"
 
 export const groups = [
   "blocks",
@@ -123,6 +124,15 @@ const known: Partial<Record<string, [Group, LucideIcon]>> = {
   sonner: ["feedback", BellIcon],
   spinner: ["feedback", LoaderIcon],
   toast: ["feedback", BellIcon],
+}
+
+/** Whether the site has it, by where the library puts its files. */
+export const isInstalled = (library: Library, name: string, files: readonly string[]): boolean => {
+  const end =
+    library === "shadcn"
+      ? new RegExp(`/ui/${name}\\.[jt]sx$`)
+      : new RegExp(`/ui/${name}/[^/]+\\.astro$`)
+  return files.some((file) => end.test(file))
 }
 
 export type Item = { name: string; title: string; group: Group; icon: LucideIcon }

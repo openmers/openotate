@@ -85,7 +85,9 @@ export const fr: Texts = {
   whichLibrary: "Quels composants voulez-vous utiliser ?",
   libraryLater: "Vous pouvez en changer à tout moment.",
   searchComponents: "Rechercher un composant",
-  dragHelp: "Glissez un composant à sa place dans le site. Votre agent l’installe et l’y met.",
+  installed: "Déjà dans ton site",
+  dragHelp:
+    "Glisse un composant à sa place dans le site et ton agent l’y met. S’il n’est pas encore dans ton site, il est d’abord installé, avec ton accord.",
   sayAboutPage: "Que faut-il changer sur cette page ?",
   send: "Envoyer",
   claudeOff: "Claude ne démarre pas tout seul : les notes attendent que votre agent les lise.",

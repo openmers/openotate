@@ -3,22 +3,31 @@ import { ChevronDownIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { type Library, libraries, libraryNames } from "../../../../shared/library.ts"
 import { dragComponent } from "../../page/acceptDrops.ts"
+import { $changes } from "../../stores/changes.ts"
+import { $files } from "../../stores/files.ts"
 import { useTexts } from "../../stores/language.ts"
 import { $components, chooseLibrary, loadComponents } from "../../stores/library.ts"
+import { request } from "../../stores/notes.ts"
 import { Button } from "../ui/button.tsx"
 import { ClaudeOff } from "./ClaudeOff.tsx"
-import { groups, type Item, itemOf } from "./palette.ts"
+import { groups, type Item, isInstalled, itemOf } from "./palette.ts"
 
 /** The components of a library, to drag to a place in the site. */
 export function Components() {
   const t = useTexts()
   const components = useStore($components)
   const [search, setSearch] = useState("")
+  const files = useStore($files)
+  const changes = useStore($changes)
   useEffect(loadComponents, [])
+  // An install is one of the changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: asks again after each change
+  useEffect(() => request("openotate:files", {}), [changes])
   if (!components) return <p className="p-3 text-muted-foreground">{t.loading}</p>
   const { library, names } = components
   if (!library) return <LibraryQuestion />
   const items = names.map(itemOf).filter(({ name }) => name.includes(search.trim().toLowerCase()))
+  const has = ({ name }: Item) => isInstalled(library, name, files)
   return (
     <>
       <fieldset aria-label={t.library} className="mx-3 mb-2 flex gap-1 rounded-lg bg-card p-1">
@@ -46,26 +55,36 @@ export function Components() {
       <p className="px-3 pb-2 text-xs text-muted-foreground">{t.dragHelp}</p>
       <ClaudeOff />
       <div className="overflow-y-auto overscroll-contain px-3 pb-3">
-        {groups.map((group) => {
-          const own = items.filter((item) => item.group === group)
-          return (
-            own.length > 0 && (
-              <details key={group} open className="group border-t py-2">
-                <summary className="flex cursor-pointer items-center justify-between py-1 text-xs font-semibold text-muted-foreground">
-                  {t.groups[group]}
-                  <ChevronDownIcon className="size-3.5 group-open:rotate-180" />
-                </summary>
-                <ul className="grid grid-cols-2 gap-1.5 pt-1">
-                  {own.map((item) => (
-                    <Tile key={item.name} item={item} library={library} />
-                  ))}
-                </ul>
-              </details>
-            )
-          )
-        })}
+        <Group title={t.installed} items={items.filter(has)} library={library} />
+        {groups.map((group) => (
+          <Group
+            key={group}
+            title={t.groups[group]}
+            items={items.filter((item) => item.group === group && !has(item))}
+            library={library}
+          />
+        ))}
       </div>
     </>
+  )
+}
+
+type GroupProps = { title: string; items: Item[]; library: Library }
+
+function Group({ title, items, library }: GroupProps) {
+  if (items.length === 0) return null
+  return (
+    <details open className="group border-t py-2">
+      <summary className="flex cursor-pointer items-center justify-between py-1 text-xs font-semibold text-muted-foreground">
+        {title}
+        <ChevronDownIcon className="size-3.5 group-open:rotate-180" />
+      </summary>
+      <ul className="grid grid-cols-2 gap-1.5 pt-1">
+        {items.map((item) => (
+          <Tile key={item.name} item={item} library={library} />
+        ))}
+      </ul>
+    </details>
   )
 }
 

@@ -82,7 +82,9 @@ export const en = {
   whichLibrary: "Which components do you want to use?",
   libraryLater: "You can switch at any time.",
   searchComponents: "Search components",
-  dragHelp: "Drag a component to its place in the site. Your agent installs it and puts it there.",
+  installed: "Already in your site",
+  dragHelp:
+    "Drag a component to its place in the site; your agent puts it there. One that your site does not have yet is installed first, after you agree.",
   sayAboutPage: "What should change on this page?",
   send: "Send",
   claudeOff: "Claude does not start by itself, so notes wait until your agent looks.",
