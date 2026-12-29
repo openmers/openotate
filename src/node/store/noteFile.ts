@@ -20,13 +20,17 @@ export function readNotes(file: string, warn: (message: string) => void): Note[]
   }
 }
 
-/** Writes to a second file and renames it, so a crash cannot leave half a file. */
 export function writeNotes(file: string, notes: readonly Note[]): void {
+  writeWhole(file, `${JSON.stringify({ version: 1, notes }, null, 2)}\n`)
+}
+
+/** Writes to a second file and renames it, so a crash cannot leave half a file. */
+export function writeWhole(file: string, text: string): void {
   const folder = path.dirname(file)
   fs.mkdirSync(folder, { recursive: true })
   // Notes are for the work at hand: git leaves the folder out without a line in the site's .gitignore.
   fs.writeFileSync(path.join(folder, ".gitignore"), "*\n")
   const draft = `${file}.${process.pid}.tmp`
-  fs.writeFileSync(draft, `${JSON.stringify({ version: 1, notes }, null, 2)}\n`)
+  fs.writeFileSync(draft, text)
   fs.renameSync(draft, file)
 }

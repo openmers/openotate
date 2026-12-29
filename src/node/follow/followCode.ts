@@ -3,21 +3,34 @@ import path from "node:path"
 import { normalizePath } from "vite"
 import type { Note } from "../../shared/note.ts"
 import type { NoteStore } from "../store/NoteStore.ts"
+import { readCode, writeCode } from "./codeFile.ts"
 import { movedPlaces } from "./movedPlaces.ts"
 
 type Target = Note["targets"][number]
 type Watcher = { on: (event: "add" | "change", listener: (file: string) => void) => unknown }
 
 /**
- * Keeps the source of every note right while the files change under it.
+ * Keeps the source of every note right while the files change under it, and catches up with what
+ * changed while the dev server was off.
  *
- * shortcut: an edit made while the dev server is off is not seen. Save the code with the notes if
- * that turns out to matter.
+ * @param codeFile where the code of the notes is saved for that.
  */
-export function followCode(root: string, store: NoteStore, watcher: Watcher): void {
+export function followCode(
+  root: string,
+  store: NoteStore,
+  watcher: Watcher,
+  codeFile: string,
+): void {
   // The code each target was last found in, by note and index. One that is gone keeps the code it
   // was in, so it is found again when the edit is undone.
-  let seen = new Map<string, string>()
+  let seen = readCode(codeFile)
+  let saved = new Map(seen)
+  const save = () => {
+    if (saved.size === seen.size && [...seen].every(([key, code]) => saved.get(key) === code))
+      return
+    writeCode(codeFile, seen)
+    saved = new Map(seen)
+  }
 
   const look = () => {
     const files = new Map<string, string>()
@@ -35,6 +48,7 @@ export function followCode(root: string, store: NoteStore, watcher: Watcher): vo
       }
     }
     seen = next
+    save()
   }
 
   const follow = (changed: string) => {
@@ -57,9 +71,12 @@ export function followCode(root: string, store: NoteStore, watcher: Watcher): vo
       if (to === place && !target.gone) return target
       return { ...target, [target.source ? "source" : "inside"]: `${file}:${to}`, gone: false }
     })
+    save()
   }
 
   look()
+  const files = store.list().flatMap((note) => note.targets.map((target) => split(target)[0]))
+  for (const file of new Set(files)) follow(path.join(root, file))
   store.onChange(look)
   watcher.on("change", follow)
   // Some editors save by putting a new file in place of the old one.

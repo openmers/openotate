@@ -17,7 +17,8 @@ test("a note follows its element, also when it goes away and comes back", () => 
   }
   write("<div>\n<p>One</p>\n<b>Two</b>\n</div>")
   const store = new NoteStore(path.join(root, "notes.json"), () => {})
-  followCode(root, store, watcher)
+  const codeFile = path.join(root, "code.json")
+  followCode(root, store, watcher, codeFile)
   store.add({ targets: [{ source: "a.tsx:3:1", inside: null }] } as unknown as Note)
   const target = () => store.list()[0]?.targets[0]
 
@@ -27,5 +28,10 @@ test("a note follows its element, also when it goes away and comes back", () => 
   expect(target()).toMatchObject({ source: "a.tsx:4:1", gone: true })
   write("<div>\n<b>Two</b>\n</div>")
   expect(target()).toMatchObject({ source: "a.tsx:2:1", gone: false })
+
+  // The dev server is off during this edit.
+  fs.writeFileSync(file, "<div>\n<p>One</p>\n<b>Two</b>\n</div>")
+  followCode(root, store, new EventEmitter(), codeFile)
+  expect(target()?.source).toBe("a.tsx:3:1")
   fs.rmSync(root, { recursive: true })
 })

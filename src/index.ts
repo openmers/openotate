@@ -44,7 +44,7 @@ export default function openotate(): AstroIntegration {
         const store = new NoteStore(path.join(root, ".openotate/notes.json"), (message) =>
           logger.warn(message),
         )
-        followCode(root, store, server.watcher)
+        followCode(root, store, server.watcher, path.join(root, ".openotate/code.json"))
         connectToolbar(
           toolbar,
           store,
