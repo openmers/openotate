@@ -49,6 +49,18 @@ export const fr: Texts = {
   lines: (count) => `${count} lignes`,
   notShown: "Ce fichier n'est pas du texte ou est trop grand pour être affiché.",
   close: "Fermer",
+  install: {
+    asked: "Installer ceci ?",
+    running: "Installation…",
+    done: "Installé",
+    failed: "Installation impossible",
+    refused: "Non installé",
+  },
+  installYes: "Installer",
+  installNo: "Non",
+  installs: "Installer sans demander",
+  installsHelp:
+    "Ce qu'un agent demande d'installer est installé aussitôt. Un paquet peut exécuter du code sur votre ordinateur.",
   agent: "Agent",
   you: "Vous",
   reply: "Répondre",

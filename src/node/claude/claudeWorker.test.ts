@@ -42,7 +42,9 @@ test("starts only when turned on, and stays on after a restart", async () => {
   expect(claude.state()).toMatchObject({ on: false, working: false })
   claude.turn(true)
   expect(claude.state().working).toBe(true)
-  await vi.waitFor(() => expect(claude.state()).toEqual({ on: true, working: false, error: null }))
+  await vi.waitFor(() =>
+    expect(claude.state()).toMatchObject({ on: true, working: false, error: null }),
+  )
   expect(runs()).toEqual([expect.stringContaining(url)])
   expect(runs()[0]).toContain("--tools Read,Edit,Write,Glob,Grep --allowedTools mcp__openotate")
   expect(claudeWorker(dir, store, settings()).state().on).toBe(true)

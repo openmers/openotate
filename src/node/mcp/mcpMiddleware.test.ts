@@ -5,7 +5,7 @@ import os from "node:os"
 import path from "node:path"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
-import { afterEach, beforeEach, expect, test } from "vitest"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { NoteStore } from "../store/NoteStore.ts"
 import { mcpMiddleware } from "./mcpMiddleware.ts"
 
@@ -15,6 +15,7 @@ let server: http.Server
 let url: URL
 let client: Client
 
+const ask = vi.fn()
 const fail = (error: unknown) => {
   throw error
 }
@@ -27,7 +28,7 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
 beforeEach(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "openotate-"))
   store = new NoteStore(path.join(dir, "notes.json"), fail)
-  server = http.createServer(mcpMiddleware(store, fail))
+  server = http.createServer(mcpMiddleware(store, { ask, answer: fail }, fail))
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   url = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`)
   client = new Client({ name: "test", version: "1" })
@@ -68,6 +69,12 @@ test("the agent is told why something is refused", async () => {
   store.act(id, "resolve")
   expect(await call("acknowledge", { id })).toContain("it is resolved")
   expect(await call("get", { id: "nope" })).toContain("No note nope")
+})
+
+test("an agent asks to install something", async () => {
+  const { id } = add()
+  await call("install", { id, with: "shadcn", names: ["button"] })
+  expect(ask).toHaveBeenCalledWith(id, { with: "shadcn", names: ["button"] })
 })
 
 test("a page of another site is refused", async () => {

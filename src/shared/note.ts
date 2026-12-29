@@ -66,6 +66,14 @@ export type Tailwind = {
 
 export type Message = { from: Actor; text: string; at: string }
 
+/** Something an agent asked to install for a note. */
+export type Install = {
+  command: string[]
+  state: "asked" | "running" | "done" | "failed" | "refused"
+  /** What the command said, and which files were kept as they were. */
+  output: string
+}
+
 export type Note = Omit<NewNote, "targets"> & {
   targets: (Target & Details)[]
   id: string
@@ -74,6 +82,7 @@ export type Note = Omit<NewNote, "targets"> & {
   /** Whose move it is; `null` while the agent works on it and after it is closed. */
   waitingFor: Actor | null
   thread: Message[]
+  install: Install | null
 }
 
 const targetShape = {
@@ -127,4 +136,13 @@ export const noteSchema: z.ZodType<Note> = z.object({
   status: z.enum(statuses),
   waitingFor: z.enum(["agent", "owner"]).nullable(),
   thread: z.array(z.object({ from: z.enum(["agent", "owner"]), text: z.string(), at: z.string() })),
+  // Notes from before 0.2.0 do not have it.
+  install: z
+    .object({
+      command: z.array(z.string()),
+      state: z.enum(["asked", "running", "done", "failed", "refused"]),
+      output: z.string(),
+    })
+    .nullable()
+    .default(null),
 })

@@ -47,6 +47,18 @@ export const tr: Texts = {
   lines: (count) => `${count} satır`,
   notShown: "Bu dosya metin değil ya da gösterilemeyecek kadar büyük.",
   close: "Kapat",
+  install: {
+    asked: "Bu kurulsun mu?",
+    running: "Kuruluyor…",
+    done: "Kuruldu",
+    failed: "Kurulamadı",
+    refused: "Kurulmadı",
+  },
+  installYes: "Kur",
+  installNo: "Hayır",
+  installs: "Kurulumları sormadan yap",
+  installsHelp:
+    "Ajanın kurmak istediği şey hemen kurulur. Paketler bilgisayarında kod çalıştırabilir.",
   agent: "Ajan",
   you: "Sen",
   reply: "Yanıtla",

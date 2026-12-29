@@ -46,6 +46,18 @@ export const en = {
   lines: (count: number) => `${count} lines`,
   notShown: "This file is not text or is too large to show.",
   close: "Close",
+  install: {
+    asked: "Install this?",
+    running: "Installing…",
+    done: "Installed",
+    failed: "Could not install",
+    refused: "Not installed",
+  },
+  installYes: "Install",
+  installNo: "No",
+  installs: "Install without asking",
+  installsHelp:
+    "What an agent asks to install is installed at once. A package can run code on your computer.",
   agent: "Agent",
   you: "You",
   reply: "Reply",

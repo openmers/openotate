@@ -5,6 +5,8 @@ import type { ChangeLog } from "./ChangeLog.ts"
 export type AgentRecorder = {
   /** Records what the agent changed so far; for when it stops without handing its notes back. */
   record: () => void
+  /** Counts from an earlier state of the site, when a restart of the server lost it. */
+  startFrom: (before: ReadonlyMap<string, string>) => void
   /** Does what the owner asked for, so that it does not count as the agent's. */
   asOwner: <T>(write: () => T) => T
 }
@@ -21,7 +23,7 @@ export function recordAgent(
   const inWork = () =>
     store.list().filter((note) => note.status === "acknowledged" && note.waitingFor !== "owner")
   let working: readonly Note[] = inWork()
-  let site = working.length > 0 ? readSite() : null
+  let site: ReadonlyMap<string, string> | null = working.length > 0 ? readSite() : null
 
   const record = (note = working[0]) => {
     if (!site || !note) return
@@ -40,6 +42,9 @@ export function recordAgent(
   })
   return {
     record,
+    startFrom(before) {
+      if (site) site = before
+    },
     asOwner(write) {
       record()
       try {

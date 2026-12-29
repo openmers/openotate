@@ -9,6 +9,7 @@ import {
 } from "../shared/protocol.ts"
 import type { ChangeLog } from "./changes/ChangeLog.ts"
 import type { ClaudeWorker } from "./claude/claudeWorker.ts"
+import type { Installer } from "./install/installer.ts"
 import type { NoteStore } from "./store/NoteStore.ts"
 
 /** What Astro gives an integration to talk with its toolbar app. */
@@ -25,6 +26,7 @@ export function connectToolbar(
   openFile: (source: string) => Promise<never>,
   editText: (edit: TextEdit) => EditResult,
   claude: ClaudeWorker,
+  installer: Installer,
   log: ChangeLog,
   undo: (id: string) => void,
   files: { list: () => string[]; show: (file: string) => Promise<ShownFile> },
@@ -57,6 +59,8 @@ export function connectToolbar(
   on("openotate:open", ({ source }) => openFile(source))
   on("openotate:edit", (edit) => send("openotate:edited", { id: edit.id, result: editText(edit) }))
   on("openotate:claude", ({ on }) => claude.turn(on))
+  on("openotate:installs", ({ on }) => claude.allowInstalls(on))
+  on("openotate:install", ({ id, yes }) => installer.answer(id, yes))
   on("openotate:undo", ({ id }) => undo(id))
   on("openotate:files", () => send("openotate:files", { files: files.list() }))
   on("openotate:show", async ({ file }) => send("openotate:shown", await files.show(file)))

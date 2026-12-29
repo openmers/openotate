@@ -33,6 +33,7 @@ export class NoteStore {
       status: "pending",
       waitingFor: "agent",
       thread: [],
+      install: null,
     }
     this.#save([...this.#notes, note])
     return note
@@ -43,6 +44,10 @@ export class NoteStore {
     const changed = applyAction(this.get(id), action, text, new Date().toISOString())
     this.#save(this.#notes.map((note) => (note.id === id ? changed : note)))
     return changed
+  }
+
+  update(id: string, change: Partial<Pick<Note, "install" | "waitingFor">>): void {
+    this.#save(this.#notes.map((note) => (note.id === id ? { ...note, ...change } : note)))
   }
 
   /** Puts what `move` returns in place of each target; the same object means no change. */

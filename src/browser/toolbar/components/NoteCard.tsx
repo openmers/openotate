@@ -8,6 +8,7 @@ import { viewFile } from "../stores/files.ts"
 import { useTexts } from "../stores/language.ts"
 import { actOnNote, removeNotes } from "../stores/notes.ts"
 import { $openNote } from "../stores/picking.ts"
+import { InstallRequest } from "./InstallRequest.tsx"
 import { isQuestion, lookOf } from "./status.ts"
 import { TextForm } from "./TextForm.tsx"
 import { Badge } from "./ui/badge.tsx"
@@ -65,6 +66,7 @@ export function NoteCard({ note, elsewhere }: { note: Note; elsewhere: boolean }
           <bdi>{message.text}</bdi>
         </p>
       ))}
+      {note.install && <InstallRequest id={note.id} install={note.install} />}
       {replying ? (
         <TextForm
           draft={note.id}

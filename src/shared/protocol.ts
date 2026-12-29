@@ -28,7 +28,13 @@ export type EditResult =
   | { kind: "unknown" }
 
 /** Whether Claude Code starts on its own for new notes, and how that goes. */
-export type ClaudeState = { on: boolean; working: boolean; error: string | null }
+export type ClaudeState = {
+  on: boolean
+  working: boolean
+  error: string | null
+  /** Whether what an agent asks to install is installed without asking the owner. */
+  installs: boolean
+}
 
 /** A file of the site to look at; `html` is `null` when it is not text or too large. */
 export type ShownFile = { file: string; html: string | null; lines: number }
@@ -42,6 +48,8 @@ export type ToServer = {
   "openotate:open": { source: string }
   "openotate:edit": TextEdit
   "openotate:claude": { on: boolean }
+  "openotate:installs": { on: boolean }
+  "openotate:install": { id: string; yes: boolean }
   "openotate:undo": { id: string }
   "openotate:files": Record<string, never>
   "openotate:show": { file: string }
@@ -68,6 +76,8 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:open": z.object({ source: z.string() }),
   "openotate:edit": textEditSchema,
   "openotate:claude": z.object({ on: z.boolean() }),
+  "openotate:installs": z.object({ on: z.boolean() }),
+  "openotate:install": z.object({ id: z.string(), yes: z.boolean() }),
   "openotate:undo": z.object({ id: z.string() }),
   "openotate:files": z.object({}),
   "openotate:show": z.object({ file: z.string() }),

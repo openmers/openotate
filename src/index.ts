@@ -4,13 +4,14 @@ import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import { ChangeLog } from "./node/changes/ChangeLog.ts"
 import { recordAgent } from "./node/changes/recordAgent.ts"
-import { type ClaudeWorker, claudeWorker } from "./node/claude/claudeWorker.ts"
+import { claudeWorker } from "./node/claude/claudeWorker.ts"
 import { connectToolbar } from "./node/connectToolbar.ts"
 import { detailsReader } from "./node/describe/detailsReader.ts"
 import { editText } from "./node/edit/editText.ts"
 import { showFile } from "./node/files/showFile.ts"
 import { listFiles, readSite } from "./node/files/siteFiles.ts"
 import { followCode } from "./node/follow/followCode.ts"
+import { installer } from "./node/install/installer.ts"
 import { isLoopback } from "./node/mcp/isLocalRequest.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
 import { openFile } from "./node/openFile.ts"
@@ -19,6 +20,8 @@ import { NoteStore } from "./node/store/NoteStore.ts"
 import { mcpPath } from "./shared/protocol.ts"
 
 const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14l4-4h4"/><path d="m13 13 8 3-3.5 1.5L16 21z"/></svg>`
+
+const urlOf = (port: number) => `http://localhost:${port}${mcpPath}`
 
 const contentConfig = /(^|\/)content(\.config|\/config)\.[cm]?[jt]s$/
 
@@ -30,7 +33,6 @@ export default function openotate(): AstroIntegration {
   let root = ""
   let srcDir = ""
   let outDir = ""
-  let claude: ClaudeWorker | null = null
   return {
     name: "openotate",
     hooks: {
@@ -71,11 +73,25 @@ export default function openotate(): AstroIntegration {
         })
         const agent = recordAgent(store, log, () => readSite(root, outDir))
         const worker = claudeWorker(root, store, path.join(root, ".openotate/settings.json"))
-        claude = worker
+        const installs = installer(
+          root,
+          store,
+          () => readSite(root, outDir),
+          worker.checkLocal,
+          () => worker.state().installs,
+          agent.startFrom,
+        )
         worker.onChange(() => {
           if (!worker.state().working) agent.record()
         })
-        server.httpServer?.once("close", worker.stop)
+        const { httpServer } = server
+        // Not in `astro:server:start`, which does not run when Astro restarts its server.
+        httpServer?.once("listening", () => {
+          const address = httpServer.address()
+          if (!address || typeof address === "string") return
+          worker.connect(urlOf(address.port), isLoopback(address.address))
+        })
+        httpServer?.once("close", worker.stop)
         connectToolbar(
           toolbar,
           store,
@@ -89,6 +105,7 @@ export default function openotate(): AstroIntegration {
               }),
             ),
           worker,
+          installs,
           log,
           (id) => agent.asOwner(() => log.undo(id)),
           {
@@ -98,12 +115,11 @@ export default function openotate(): AstroIntegration {
         )
         server.middlewares.use(
           mcpPath,
-          mcpMiddleware(store, (error) => logger.error(String(error))),
+          mcpMiddleware(store, installs, (error) => logger.error(String(error))),
         )
       },
       "astro:server:start": ({ address, logger }) => {
-        const url = `http://localhost:${address.port}${mcpPath}`
-        claude?.connect(url, isLoopback(address.address))
+        const url = urlOf(address.port)
         logger.info(`Agents connect at ${url}`)
         logger.info(`Claude Code: claude mcp add --transport http openotate ${url}`)
       },

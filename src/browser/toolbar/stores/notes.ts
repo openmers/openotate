@@ -52,3 +52,5 @@ export const actOnNote = (id: string, action: OwnerAction, text?: string): void 
 export const removeNotes = (ids: string[]): void => request("openotate:remove", { ids })
 /** Opens `file:line:column` in the editor of this computer. */
 export const openInEditor = (source: string): void => request("openotate:open", { source })
+export const answerInstall = (id: string, yes: boolean): void =>
+  request("openotate:install", { id, yes })

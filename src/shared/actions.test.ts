@@ -14,6 +14,7 @@ const note = (status: Status): Note => ({
   status,
   waitingFor: "agent",
   thread: [],
+  install: null,
 })
 const act = (status: Status, name: Parameters<typeof applyAction>[1], text?: string) =>
   applyAction(note(status), name, text, "now")
@@ -41,4 +42,11 @@ test("the agent cannot change a resolved note", () => {
   expect(() => act("resolved", "feedback", "Done")).toThrow(
     "Cannot feedback note n1: it is resolved",
   )
+})
+
+test("an answer in words takes back what the agent asked to install", () => {
+  const install = { command: ["pnpm", "add", "a"], state: "asked" as const, output: "" }
+  const asked = { ...note("acknowledged"), install }
+  expect(applyAction(asked, "ask", "Which?", "now").install).toBe(install)
+  expect(applyAction(asked, "reply", "Use b", "now").install).toBeNull()
 })

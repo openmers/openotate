@@ -57,5 +57,7 @@ export function applyAction(
   const status = to[note.status]
   if (!status) throw new Error(`Cannot ${name} note ${note.id}: it is ${note.status}`)
   const thread = text ? [...note.thread, { from: actor, text, at }] : note.thread
-  return { ...note, status, waitingFor, thread }
+  // An answer in words is an answer to what the agent wanted to install as well.
+  const install = actor === "owner" && note.install?.state === "asked" ? null : note.install
+  return { ...note, status, waitingFor, thread, install }
 }

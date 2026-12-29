@@ -6,7 +6,8 @@ import { writeWhole } from "../store/noteFile.ts"
 
 const prompt = `Work on the notes of the openotate MCP server until none needs you.
 Call watch with timeoutSeconds 1. For each note: acknowledge it, change the code, and hand it back with feedback. Then call watch again, and stop when it returns an empty list.
-Nobody reads your messages here. When a note is not clear, use ask. When it needs more than reading and editing files, say so in feedback.
+Nobody reads your messages here. You cannot run commands. When a note needs a package or a component that is not there, read the page the owner gave, if any, with read_page, and call install: do not write that code yourself, and end when it says the owner has to answer. After an install, read the new files; a component can need others of the same registry.
+When a note is not clear, use ask.
 Write to the owner in the language of the note.`
 
 const longest = 15 * 60_000
@@ -15,6 +16,10 @@ export type ClaudeWorker = {
   state: () => ClaudeState
   /** @throws when other computers can reach the dev server. */
   turn: (on: boolean) => void
+  /** @throws when other computers can reach the dev server. */
+  allowInstalls: (on: boolean) => void
+  /** @throws when other computers can reach the dev server. */
+  checkLocal: () => void
   /** Tells where the dev server listens; nothing starts before. */
   connect: (url: string, onlyThisComputer: boolean) => void
   onChange: (listener: () => void) => void
@@ -31,7 +36,7 @@ export function claudeWorker(
   file: string,
   command = "claude",
 ): ClaudeWorker {
-  let state: ClaudeState = { on: readOn(file), working: false, error: null }
+  let state: ClaudeState = { ...readSettings(file), working: false, error: null }
   let url: string | null = null
   let open = false
   let stopRun = () => {}
@@ -46,10 +51,10 @@ export function claudeWorker(
 
   const work = () => {
     if (!state.on || state.working || !url || open) return
-    const waiting = store
-      .list()
-      .filter((note) => note.waitingFor === "agent")
-      .map(({ id, thread }) => `${id}:${thread.length}`)
+    const notes = store.list().filter((note) => note.waitingFor === "agent")
+    const waiting = notes.map(
+      ({ id, thread, install }) => `${id}:${thread.length}:${install?.state}:${install?.command}`,
+    )
     if (waiting.every((note) => tried.has(note))) return
     for (const note of waiting) tried.add(note)
     set({ working: true, error: null })
@@ -61,22 +66,32 @@ export function claudeWorker(
     })
   }
 
+  const save = () =>
+    writeWhole(file, `${JSON.stringify({ claude: state.on, installs: state.installs })}\n`)
+  const checkLocal = () => {
+    if (open) throw new Error("Not while other computers can open this site")
+  }
+
   store.onChange(work)
   return {
     state: () => state,
     turn(on) {
-      if (on && open) {
-        throw new Error("Claude does not start on its own while other computers can open this site")
-      }
-      writeWhole(file, `${JSON.stringify({ claude: on })}\n`)
+      if (on) checkLocal()
       tried.clear()
       set({ on, error: null })
+      save()
       work()
     },
+    allowInstalls(installs) {
+      if (installs) checkLocal()
+      set({ installs, error: null })
+      save()
+    },
+    checkLocal,
     connect(address, onlyThisComputer) {
       url = address
       open = !onlyThisComputer
-      if (open && state.on) set({ on: false })
+      if (open) set({ on: false, installs: false })
       work()
     },
     onChange: (listener) => listeners.push(listener),
@@ -127,11 +142,12 @@ function run(command: string, root: string, url: string) {
   return { stop: () => child.kill(), done }
 }
 
-function readOn(file: string): boolean {
+function readSettings(file: string): Pick<ClaudeState, "on" | "installs"> {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8")).claude === true
+    const { claude, installs } = JSON.parse(fs.readFileSync(file, "utf8"))
+    return { on: claude === true, installs: installs === true }
   } catch {
-    // Not there until the owner turns it on.
-    return false
+    // Not there until the owner turns something on.
+    return { on: false, installs: false }
   }
 }

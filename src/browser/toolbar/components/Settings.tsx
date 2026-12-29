@@ -1,5 +1,6 @@
 import { useStore } from "@nanostores/react"
-import { $claude, turnClaude } from "../stores/claude.ts"
+import { useId } from "react"
+import { $claude, allowInstalls, turnClaude } from "../stores/claude.ts"
 import {
   $language,
   chooseLanguage,
@@ -11,26 +12,15 @@ import {
 export function Settings() {
   const t = useTexts()
   const chosen = useStore($language)
-  const { on } = useStore($claude)
+  const { on, installs } = useStore($claude)
   return (
     <section
       id="settings"
       aria-label={t.settings}
       className="grid gap-3 overflow-y-auto border-b p-3"
     >
-      <label className="flex items-center justify-between gap-2 font-medium">
-        {t.claude}
-        <input
-          type="checkbox"
-          checked={on}
-          onChange={(event) => turnClaude(event.target.checked)}
-          aria-describedby="claude-help"
-          className="size-4 accent-pick"
-        />
-      </label>
-      <p id="claude-help" className="-mt-2 text-xs text-muted-foreground">
-        {t.claudeHelp}
-      </p>
+      <Switch label={t.claude} help={t.claudeHelp} on={on} turn={turnClaude} />
+      <Switch label={t.installs} help={t.installsHelp} on={installs} turn={allowInstalls} />
       <fieldset>
         <legend className="mb-1.5 font-medium">{t.language}</legend>
         <div className="grid grid-cols-2 gap-1">
@@ -58,5 +48,28 @@ export function Settings() {
         </div>
       </fieldset>
     </section>
+  )
+}
+
+type SwitchProps = { label: string; help: string; on: boolean; turn: (on: boolean) => void }
+
+function Switch({ label, help, on, turn }: SwitchProps) {
+  const helpId = useId()
+  return (
+    <div className="grid gap-1">
+      <label className="flex items-center justify-between gap-2 font-medium">
+        {label}
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={(event) => turn(event.target.checked)}
+          aria-describedby={helpId}
+          className="size-4 accent-pick"
+        />
+      </label>
+      <p id={helpId} className="text-xs text-muted-foreground">
+        {help}
+      </p>
+    </div>
   )
 }
