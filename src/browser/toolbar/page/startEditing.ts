@@ -1,5 +1,6 @@
 import { changeText } from "../stores/editing.ts"
 import { $hovered } from "../stores/picking.ts"
+import { catchUp, setTyping } from "./holdReload.ts"
 import { listen } from "./listen.ts"
 import { openTextEditor, shownText, type TextEditor } from "./openTextEditor.ts"
 import { isToolbar, pageElement } from "./pageElement.ts"
@@ -25,7 +26,9 @@ export function startEditing(): () => void {
     open = null
     const next = editor.read()
     editor.close()
+    setTyping(false)
     if (save && next !== shownText(text)) changeText(text, next)
+    else catchUp()
   }
   const inEditor = (target: EventTarget | null) =>
     open !== null && target instanceof Node && open.editor.element.contains(target)
@@ -52,6 +55,7 @@ export function startEditing(): () => void {
     if (!text) return
     $hovered.set(null)
     open = { text, editor: openTextEditor(text) }
+    setTyping(true)
   })
 
   on(["focusin", "focusout"], (event) => {

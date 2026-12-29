@@ -2,6 +2,7 @@ import type { ToolbarServerHelpers } from "astro/runtime/client/dev-toolbar/help
 import { atom } from "nanostores"
 import type { TextEdit, TextPlace, ToToolbar } from "../../../shared/protocol.ts"
 import { describeElement } from "../page/describeElement.ts"
+import { catchUp } from "../page/holdReload.ts"
 import { setShownText, shownText } from "../page/openTextEditor.ts"
 import { sourceOf } from "../page/source.ts"
 import { texts } from "./language.ts"
@@ -56,7 +57,11 @@ export function connectEdits(server: ToolbarServerHelpers): void {
   server.on<ToToolbar["openotate:edited"]>("openotate:edited", ({ id, result }) => {
     const change = sent.get(id)
     sent.delete(id)
-    if (!change || result.kind === "written") return
+    if (!change) return
+    if (result.kind === "written") {
+      if (sent.size === 0) catchUp()
+      return
+    }
     undo(change)
     if (result.kind === "choose") {
       $unwritten.set({ ...result, change })

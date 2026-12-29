@@ -8,6 +8,10 @@ import { expect } from "e2e"
 const tags = ["reloads"]
 const posts = "playground/src/content/posts"
 
+/** Waits until all is loaded again: one change of the content can do that twice. */
+const settle = (browser: Browser) =>
+  expect.poll(() => browser.evaluate("performance.now() > 1500").catch(() => false)).toBe(true)
+
 /** Waits for the page to load again because of what `change` does. */
 async function reloadAfter(browser: Browser, change: () => unknown): Promise<void> {
   await browser.evaluate("window.old = true")
@@ -15,9 +19,7 @@ async function reloadAfter(browser: Browser, change: () => unknown): Promise<voi
   const isNew = "window.old === undefined && document.readyState === 'complete'"
   // The page can go away while it is asked.
   await expect.poll(() => browser.evaluate(isNew).catch(() => false)).toBe(true)
-  // One change of the content can load it twice, and the second time would end the next typing.
-  const settled = "performance.now() > 1500"
-  await expect.poll(() => browser.evaluate(settled).catch(() => false)).toBe(true)
+  await settle(browser)
 }
 const save = (browser: Browser) => reloadAfter(browser, () => browser.keyboard.press("Enter"))
 
@@ -47,6 +49,46 @@ test("a text of a post is written in its Markdown file", { tags }, async ({
     await expect(screen.getByRole("heading", { name: "Brewing at home: how" })).toBeVisible()
     // Else the page of the next test loads again while it types.
     await reloadAfter(browser, () => writeFileSync(file, code))
+  } finally {
+    if (read() !== code) writeFileSync(file, code)
+  }
+})
+
+test("the page waits with loading again until a text is typed", { tags }, async ({
+  app,
+  browser,
+  screen,
+}) => {
+  await app.open("/post")
+  await screen.getByRole("button", { name: "Openotate" }).click()
+  await screen.getByRole("button", { name: "Edit text" }).click()
+  const file = `${posts}/coffee.md`
+  const read = () => readFileSync(file, "utf8")
+  const code = read()
+  const isOld = () => browser.evaluate("window.old === true")
+  try {
+    await browser.evaluate("window.old = true")
+    await screen.getByText("Weigh the beans", { exact: true }).click()
+    await browser.keyboard.type(" now")
+    writeFileSync(file, code.replace("Brewing at home", "Brewing outside"))
+    // A page that does not wait is loaded again well within this time.
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    expect(await isOld()).toBe(true)
+    await browser.keyboard.type(" and then")
+    await browser.keyboard.press("Enter")
+    await expect.poll(read).toContain("- Weigh the beans now and then\n")
+    await expect(screen.getByRole("heading", { name: "Brewing outside" })).toBeVisible()
+
+    // Given up: what was held back comes at once.
+    await settle(browser)
+    await browser.evaluate("window.old = true")
+    await screen.getByText("Weigh the beans now and then", { exact: true }).click()
+    writeFileSync(file, code)
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    expect(await isOld()).toBe(true)
+    await browser.keyboard.press("Escape")
+    await expect(screen.getByRole("heading", { name: "Brewing at home" })).toBeVisible()
+    await settle(browser)
   } finally {
     if (read() !== code) writeFileSync(file, code)
   }

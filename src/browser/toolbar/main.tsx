@@ -2,6 +2,7 @@ import css from "openotate:toolbar-styles"
 import { defineToolbarApp } from "astro/toolbar"
 import { createRoot } from "react-dom/client"
 import { becomeEditor, becomeSite } from "./page/enterEditor.ts"
+import { connectReloads } from "./page/holdReload.ts"
 import { toolbarTag } from "./page/pageElement.ts"
 import { startEditing } from "./page/startEditing.ts"
 import { startPicking } from "./page/startPicking.ts"
@@ -50,6 +51,7 @@ export default defineToolbarApp({
     connectFiles(server)
     connectLibrary(server)
     connectNotes(server)
+    connectReloads(server)
     connectStyling(server)
     if (role === "site") becomeSite()
     $language.subscribe((language) => {
