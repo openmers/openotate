@@ -1,4 +1,5 @@
 import type { Library } from "../shared/library.ts"
+import type { ElementMove } from "../shared/move.ts"
 import type { NewNote, Note } from "../shared/note.ts"
 import {
   type EditResult,
@@ -28,6 +29,7 @@ export function connectToolbar(
   addDetails: (targets: NewNote["targets"]) => Promise<Note["targets"]>,
   openFile: (source: string) => Promise<never>,
   editText: (edit: TextEdit) => EditResult,
+  moveElement: (move: ElementMove) => boolean,
   claude: ClaudeWorker,
   installer: Installer,
   log: ChangeLog,
@@ -63,6 +65,7 @@ export function connectToolbar(
   on("openotate:remove", ({ ids }) => store.remove(ids))
   on("openotate:open", ({ source }) => openFile(source))
   on("openotate:edit", (edit) => send("openotate:edited", { id: edit.id, result: editText(edit) }))
+  on("openotate:move", (move) => send("openotate:moved", { id: move.id, done: moveElement(move) }))
   on("openotate:claude", ({ on }) => claude.turn(on))
   on("openotate:installs", ({ on }) => claude.allowInstalls(on))
   on("openotate:install", ({ id, yes }) => installer.answer(id, yes))

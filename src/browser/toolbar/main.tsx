@@ -1,6 +1,7 @@
 import css from "openotate:toolbar-styles"
 import { defineToolbarApp } from "astro/toolbar"
 import { createRoot } from "react-dom/client"
+import { acceptDrops } from "./page/acceptDrops.ts"
 import { becomeEditor, becomeSite } from "./page/enterEditor.ts"
 import { connectReloads } from "./page/holdReload.ts"
 import { toolbarTag } from "./page/pageElement.ts"
@@ -16,6 +17,7 @@ import { unfreeze } from "./stores/freezing.ts"
 import { keepPicked } from "./stores/keepPicked.ts"
 import { $language } from "./stores/language.ts"
 import { connectLibrary } from "./stores/library.ts"
+import { connectMoves } from "./stores/moving.ts"
 import { connectNotes } from "./stores/notes.ts"
 import { connectTheme } from "./stores/theme.ts"
 import { Toolbar } from "./Toolbar.tsx"
@@ -50,6 +52,7 @@ export default defineToolbarApp({
     connectEdits(server)
     connectFiles(server)
     connectLibrary(server)
+    connectMoves(server)
     connectNotes(server)
     connectReloads(server)
     connectTheme(server)
@@ -91,7 +94,10 @@ export default defineToolbarApp({
     $editing.listen(answerPointer)
     $trying.listen(answerPointer)
     // An agent that edits an `.astro` file reloads the page.
-    if (role !== "editor") keepPicked()
+    if (role !== "editor") {
+      keepPicked()
+      acceptDrops()
+    }
     if (role === "site" || sessionStorage.getItem(openKey) === "true")
       app.toggleState({ state: true })
   },

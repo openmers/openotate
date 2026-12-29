@@ -40,7 +40,9 @@ The address has the port of your site. If you work on several sites, give each a
 
 "Edit text" in the panel lets you change texts yourself: click one, type, press Enter, and it is written in your code. No agent is needed. When a text is in several places, you choose which one; when the code does not have it as it is on the page, such as a computed price, it becomes a note.
 
-🕘 in the panel shows every change made with "Edit text" and every change an agent made for a note, the newest first. Undo takes back only that one and keeps the others. When the same code changed again since, it changes nothing and says so. A click on its time folds the code. The last 100 changes are kept; what you change in your editor is not among them, unless an agent works on a note at that moment.
+To move an element, click it and drag it by its handle, or drag the element itself; a line shows where it goes. ↑ and ↓ on the bar over it move it by one, and ⤴ chooses the element around it. The code moves with it at once, without an agent: a component such as `<Hero />` moves in the page that uses it. When it takes more than moving code, such as one item of a list from data or a place in another file, it becomes a note.
+
+🕘 in the panel shows every move, every change made with "Edit text" and every change an agent made for a note, the newest first. Undo takes back only that one and keeps the others. When the same code changed again since, it changes nothing and says so. A click on its time folds the code. The last 100 changes are kept; what you change in your editor is not among them, unless an agent works on a note at that moment.
 
 ⚙ in the panel opens the settings:
 

@@ -4,7 +4,6 @@ import { onSay } from "../stores/editor.ts"
 import { connectSite, connectSiteFrame } from "../stores/inspecting.ts"
 import { $page, addNote, currentPage } from "../stores/notes.ts"
 import { rememberPages } from "../stores/pages.ts"
-import { acceptComponents } from "./acceptComponents.ts"
 import { describeElement } from "./describeElement.ts"
 import { keepScroll } from "./keepScroll.ts"
 import { toolbarTag } from "./pageElement.ts"
@@ -37,7 +36,6 @@ export function becomeSite(): void {
   bar.textContent = "#dev-toolbar-root { display: none }"
   document.querySelector(toolbarTag)?.shadowRoot?.append(bar)
   keepScroll()
-  acceptComponents()
   connectSite()
   rememberPages()
   document.addEventListener("astro:page-load", rememberPages)

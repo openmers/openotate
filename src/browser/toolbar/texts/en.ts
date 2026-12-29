@@ -112,6 +112,16 @@ export const en = {
     after: (n: string, l: string) => `Add the ${n} component of ${l} right after this element.`,
     inside: (n: string, l: string) => `Add the ${n} component of ${l} inside this element.`,
   },
+  chooseOuter: "Choose the element around it",
+  dragToMove: "Drag to move",
+  moveBack: "Move before the previous one",
+  moveOn: "Move after the next one",
+  /** The note a move makes when it takes more than moving code. */
+  move: {
+    before: "Move the first element right before the second one.",
+    after: "Move the first element right after the second one.",
+    inside: "Move the first element into the second one.",
+  },
   layers: "Layers",
   showLayers: "Show what is inside",
   noTheme: "This site has no Tailwind theme to choose styles from.",

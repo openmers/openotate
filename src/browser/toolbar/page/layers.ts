@@ -14,6 +14,12 @@ export const layersIn = (element: Element): Element[] =>
         child.matches(unseen) ? [] : child.matches(wrappers) ? layersIn(child) : [child],
       )
 
+/** The elements next to one, with itself, and what they are in. */
+export function around(element: Element): { parent: Element; siblings: Element[] } | null {
+  const parent = element.parentElement?.closest(`:not(${wrappers})`)
+  return parent ? { parent, siblings: layersIn(parent) } : null
+}
+
 const fileOf = (element: Element | null): string | null =>
   (element && sourceOf(element)?.replace(/:\d+:\d+$/, "")) ?? null
 

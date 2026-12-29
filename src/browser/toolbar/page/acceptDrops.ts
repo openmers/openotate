@@ -1,0 +1,105 @@
+import { type Library, libraryNames, pageOf } from "../../../shared/library.ts"
+import { $drop } from "../stores/drop.ts"
+import { role } from "../stores/editor.ts"
+import { texts } from "../stores/language.ts"
+import { $moving, move } from "../stores/moving.ts"
+import { addNote, currentPage } from "../stores/notes.ts"
+import { $picked } from "../stores/picking.ts"
+import { $view } from "../stores/view.ts"
+import { describeElement } from "./describeElement.ts"
+import { type DropPlace, dropPlace } from "./dropPlace.ts"
+import { listen } from "./listen.ts"
+import { isToolbar } from "./pageElement.ts"
+
+const componentType = "application/x-openotate-component"
+const elementType = "application/x-openotate-element"
+export type DraggedComponent = { library: Library; name: string }
+
+export function dragComponent({ dataTransfer }: DragEvent, component: DraggedComponent): void {
+  if (!dataTransfer) return
+  dataTransfer.effectAllowed = "copy"
+  dataTransfer.setData(componentType, JSON.stringify(component))
+}
+
+export function dragElement({ dataTransfer }: DragEvent, element: Element): void {
+  if (!dataTransfer) return
+  // A link or an image would bring its address along.
+  dataTransfer.clearData()
+  dataTransfer.effectAllowed = "move"
+  dataTransfer.setData(elementType, "")
+  // Chrome ends the drag when the page changes while it starts.
+  setTimeout(() => $moving.set(element))
+}
+
+/** Takes what is dropped on the site: a component to add, or an element of the site to move. */
+export function acceptDrops(): void {
+  const on = listen(new AbortController().signal)
+  on(["dragenter", "dragover", "drop"], (event) => {
+    const { dataTransfer } = event
+    const moved = dataTransfer?.types.includes(elementType) ? $moving.get() : null
+    const isComponent = role === "site" && dataTransfer?.types.includes(componentType)
+    if (!dataTransfer || !(moved || isComponent)) return
+    // The site must not take it for something of its own.
+    event.preventDefault()
+    event.stopPropagation()
+    const place =
+      moved && isToolbar(event.target)
+        ? null
+        : dropPlace(event.clientX, event.clientY, moved ?? undefined)
+    dataTransfer.dropEffect = !place ? "none" : moved ? "move" : "copy"
+    if (event.type !== "drop") {
+      $drop.set(place)
+      return
+    }
+    $drop.set(null)
+    if (!place) return
+    if (moved) move(moved, place.where, place.element)
+    else addComponent(JSON.parse(dataTransfer.getData(componentType)), place)
+  })
+  on(["dragleave"], (event) => {
+    // Out of the frame, or given up with Escape.
+    if (!event.relatedTarget) $drop.set(null)
+  })
+
+  // The chosen element can be dragged itself, not only by its handle.
+  let held: HTMLElement | null = null
+  const letGo = () => {
+    held?.removeAttribute("draggable")
+    held = null
+  }
+  const chosen = (target: EventTarget | null) => {
+    const [element, other] = $picked.get()
+    return element && !other && target instanceof Node && element.contains(target) ? element : null
+  }
+  on(["pointerdown"], (event) => {
+    letGo()
+    const element = chosen(event.target)
+    if (!(element instanceof HTMLElement) || element.hasAttribute("draggable")) return
+    held = element
+    element.draggable = true
+  })
+  on(["pointerup"], letGo)
+  on(["dragstart"], (event) => {
+    const element = chosen(event.target)
+    if (!element) return
+    event.stopPropagation()
+    dragElement(event, element)
+  })
+  on(["dragend"], () => {
+    letGo()
+    $moving.set(null)
+    $drop.set(null)
+  })
+}
+
+function addComponent({ library, name }: DraggedComponent, { element, where }: DropPlace): void {
+  addNote({
+    page: currentPage(),
+    viewport: `${innerWidth}x${innerHeight}`,
+    comment: `${texts().put[where](name, libraryNames[library])}\n${pageOf(library, name)}`,
+    selectedText: null,
+    scope: "element",
+    targets: [describeElement(element)],
+  })
+  $view.set("notes")
+}

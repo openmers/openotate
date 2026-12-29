@@ -1,0 +1,23 @@
+---
+import Offer from "../components/Offer.astro"
+import "../global.css"
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Order</title>
+  </head>
+  <body>
+    <main class="grid gap-4 p-12">
+      <h1>Title</h1>
+
+      <Offer />
+
+      <p>Last</p>
+      <ul>
+        {["One", "Two"].map((name) => <li>{name}</li>)}
+      </ul>
+    </main>
+  </body>
+</html>
