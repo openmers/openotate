@@ -2,7 +2,8 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, expect, test } from "vitest"
-import type { ElementMove } from "../../shared/move.ts"
+import type { ElementAction, ElementMove } from "../../shared/move.ts"
+import { copyOrRemove } from "./copyOrRemove.ts"
 import { moveElement } from "./moveElement.ts"
 
 let root: string
@@ -123,4 +124,48 @@ test("changes nothing when it takes more than moving code", () => {
   // In every item at once is what the code says.
   expect(move(at(`${bold}`, 1, 2), "after", at(`${italic}`, 1, 2))).toBe(true)
   expect(read("a.tsx")).toContain("<li><i /><b>{item}</b></li>")
+})
+
+const act = (
+  action: ElementAction["action"],
+  element: ElementAction["element"],
+  files: string[] = [],
+) =>
+  copyOrRemove(root, path.join(root, "src"), { id: 1, action, element, files }, (file, _, code) =>
+    fs.writeFileSync(path.join(root, file), code),
+  )
+
+test("copies and removes whole lines, and an element within a line", () => {
+  write("a.astro", "<main>\n  <h1>A</h1>\n\n  <p><b>1</b><i /></p>\n</main>\n")
+  expect(act("copy", at("a.astro:2:3"))).toBe(true)
+  expect(read("a.astro")).toBe(
+    "<main>\n  <h1>A</h1>\n\n  <h1>A</h1>\n\n  <p><b>1</b><i /></p>\n</main>\n",
+  )
+  expect(act("remove", at("a.astro:4:3"))).toBe(true)
+  expect(act("copy", at("a.astro:4:6"))).toBe(true)
+  expect(act("remove", at("a.astro:4:22"))).toBe(true)
+  expect(read("a.astro")).toBe("<main>\n  <h1>A</h1>\n\n  <p><b>1</b><b>1</b></p>\n</main>\n")
+})
+
+test("copies and removes the use of a component on the page that is open", () => {
+  write("Box.astro", "<div><slot /></div>")
+  write("Hero.astro", hero)
+  write("index.astro", index("  <Hero />", "  <p />"))
+  write("about.astro", index("  <Hero />"))
+  expect(act("remove", at("Box.astro:1:1"))).toBe(false)
+  expect(act("copy", at("Box.astro:1:1"), ["src/index.astro"])).toBe(true)
+  expect(read("index.astro")).toBe(index("  <Hero />", "  <Hero />", "  <p />"))
+  expect(act("remove", at("Box.astro:1:1", 1, 2), ["src/index.astro"])).toBe(true)
+  expect(read("index.astro")).toBe(index("  <Hero />", "  <p />"))
+  expect(read("Hero.astro")).toBe(hero)
+  expect(read("about.astro")).toBe(index("  <Hero />"))
+})
+
+test("does not remove what comes from data, or what an expression needs", () => {
+  const code = "<ul>\n  {items.map(() => <li><b /></li>)}\n  {one && <p />}\n</ul>\n<i />"
+  write("a.astro", code)
+  expect(act("remove", at("a.astro:2:20", 1, 2))).toBe(false)
+  expect(act("remove", at("a.astro:2:24", 1, 2))).toBe(false)
+  expect(act("remove", at("a.astro:3:11"))).toBe(false)
+  expect(read("a.astro")).toBe(code)
 })

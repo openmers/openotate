@@ -2,7 +2,7 @@ import { z } from "zod"
 import type { OwnerAction } from "./actions.ts"
 import type { Change } from "./change.ts"
 import { type Library, libraries } from "./library.ts"
-import { type ElementMove, moveSchema } from "./move.ts"
+import { type ElementAction, type ElementMove, elementActionSchema, moveSchema } from "./move.ts"
 import { type NewNote, type Note, newNoteSchema } from "./note.ts"
 import { type ThemeVariable, type VariableEdit, variableEditSchema } from "./theme.ts"
 
@@ -51,6 +51,7 @@ export type ToServer = {
   "openotate:open": { source: string }
   "openotate:edit": TextEdit
   "openotate:move": ElementMove
+  "openotate:element": ElementAction
   "openotate:claude": { on: boolean }
   "openotate:installs": { on: boolean }
   "openotate:install": { id: string; yes: boolean }
@@ -66,7 +67,7 @@ export type ToToolbar = {
   "openotate:notes": { notes: readonly Note[] }
   "openotate:error": { message: string }
   "openotate:edited": { id: number; result: EditResult }
-  /** `done` is `false` when it takes more than moving code. */
+  /** Of a move, a copy or a removal; `done` is `false` when it takes more than that in the code. */
   "openotate:moved": { id: number; done: boolean }
   "openotate:claude": ClaudeState
   "openotate:changes": { changes: readonly Change[] }
@@ -88,6 +89,7 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:open": z.object({ source: z.string() }),
   "openotate:edit": textEditSchema,
   "openotate:move": moveSchema,
+  "openotate:element": elementActionSchema,
   "openotate:claude": z.object({ on: z.boolean() }),
   "openotate:installs": z.object({ on: z.boolean() }),
   "openotate:install": z.object({ id: z.string(), yes: z.boolean() }),

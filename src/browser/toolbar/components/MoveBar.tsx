@@ -1,5 +1,12 @@
 import { cn } from "cn"
-import { ArrowDownIcon, ArrowUpIcon, CornerLeftUpIcon, GripVerticalIcon } from "lucide-react"
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CopyIcon,
+  CornerLeftUpIcon,
+  GripVerticalIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { dragElement } from "../page/acceptDrops.ts"
 import { isBeside } from "../page/dropPlace.ts"
 import { follow } from "../page/follow.ts"
@@ -9,11 +16,11 @@ import { sourceOf } from "../page/source.ts"
 import { role } from "../stores/editor.ts"
 import { inspect } from "../stores/inspecting.ts"
 import { useTexts } from "../stores/language.ts"
-import { move } from "../stores/moving.ts"
+import { copyElement, move, removeElement } from "../stores/moving.ts"
 import { pick } from "../stores/picking.ts"
 import { Button } from "./ui/button.tsx"
 
-/** Over the chosen element: a handle to drag it by, and buttons that move it by one or choose what it is in. */
+/** Over the chosen element: a handle to drag it by, and buttons that move it by one, choose what it is in, copy it or remove it. */
 export function MoveBar({ element }: { element: Element }) {
   const t = useTexts()
   const { parent, siblings = [] } = around(element) ?? {}
@@ -85,6 +92,24 @@ export function MoveBar({ element }: { element: Element }) {
           onClick={() => after && move(element, "after", after)}
         >
           <ArrowDownIcon className={cn(turned)} />
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={t.copyElement}
+          title={t.copyElement}
+          onClick={() => copyElement(element)}
+        >
+          <CopyIcon />
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={t.removeElement}
+          title={t.removeElement}
+          onClick={() => removeElement(element)}
+        >
+          <Trash2Icon />
         </Button>
       </div>
     </div>

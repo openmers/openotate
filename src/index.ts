@@ -15,6 +15,7 @@ import { installer } from "./node/install/installer.ts"
 import { keepToolbar } from "./node/keepToolbar.ts"
 import { isLoopback } from "./node/mcp/isLocalRequest.ts"
 import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
+import { copyOrRemove } from "./node/move/copyOrRemove.ts"
 import { moveElement } from "./node/move/moveElement.ts"
 import { openFile } from "./node/openFile.ts"
 import { stampPlugin } from "./node/stampPlugin.ts"
@@ -112,6 +113,7 @@ export default function openotate({ components }: Options = {}): AstroIntegratio
           (source) => openFile(root, source),
           (edit) => agent.asOwner(() => editText(root, srcDir, edit, writeAsOwner)),
           (move) => agent.asOwner(() => moveElement(root, srcDir, move, writeAsOwner)),
+          (action) => agent.asOwner(() => copyOrRemove(root, srcDir, action, writeAsOwner)),
           worker,
           installs,
           log,

@@ -7,12 +7,14 @@ const scopeOf = ({ around }: Element): Node | undefined => around.find((node) =>
 
 const has = (outer: Node, inner: Node) => outer.start <= inner.start && inner.end <= outer.end
 
+/** Whether it stands between other markup, not in an expression that needs it. */
+export const isPlace = ({ around: [parent] }: Element): boolean =>
+  parent !== undefined && (isMarkup(parent) || parent.type === "AstroRoot")
+
 /** Whether moving the code alone keeps it right. */
 export function canMove(moved: Element, target: Element, where: Where): boolean {
   if (moved.file !== target.file || has(moved.node, target.node)) return false
   if (scopeOf(moved) !== scopeOf(target)) return false
-  const isPlace = ({ around: [parent] }: Element) =>
-    parent !== undefined && (isMarkup(parent) || parent.type === "AstroRoot")
   if (!isPlace(moved)) return false
   const parent = where === "inside" ? target.node : target.around[0]
   const attributes = (moved.node.openingElement as { attributes: Node[] }).attributes
@@ -62,6 +64,19 @@ export function moveCode(moved: Element, target: Element, where: Where): string 
   return at <= from.start
     ? code.slice(0, at) + put + code.slice(at, from.start) + code.slice(from.end)
     : code.slice(0, from.start) + code.slice(from.end, at) + put + code.slice(at)
+}
+
+export function removeCode({ code, node }: Element): string {
+  const { start, end } = linesOf(code, node.start, node.end)
+  return code.slice(0, start) + code.slice(end)
+}
+
+/** Puts a copy of an element right after it. */
+export function copyCode({ code, node: { start, end } }: Element): string {
+  const { indent, blank } = linesOf(code, start, end)
+  const eol = code.includes("\r\n") ? "\r\n" : "\n"
+  const gap = indent === null ? "" : eol + (blank ? eol : "") + indent
+  return code.slice(0, end) + gap + code.slice(start, end) + code.slice(end)
 }
 
 /**

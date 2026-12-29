@@ -61,6 +61,17 @@ test("an element is moved in the code by dragging it and by a button", {
         .filter({ hasText: "Move the first element right before the second one." }),
     ).toBeVisible()
     expect(order()).toBe("<p <h1 <Offer /> <ul")
+    // Copied, and the copy removed again.
+    await screen.getByRole("heading", { name: "Title" }).click()
+    await screen.getByRole("button", { name: "Duplicate the element" }).click()
+    await expect.poll(order).toBe("<p <h1 <h1 <Offer /> <ul")
+    await expect.poll(shown).toBe("p h1 h1 section ul")
+    await screen.getByRole("button", { name: "Delete the element" }).click()
+    await expect.poll(order).toBe("<p <h1 <Offer /> <ul")
+    await expect.poll(shown).toBe("p h1 section ul")
+    // Nothing else is chosen in its place.
+    await expect(screen.getByRole("button", { name: "Delete the element" })).toBeHidden()
+
     // Else the page of the next test loads again while it types.
     writeFileSync(file, code)
     await expect.poll(shown).toBe("h1 section p ul")

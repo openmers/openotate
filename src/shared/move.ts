@@ -20,3 +20,10 @@ export const moveSchema = z.object({
 })
 /** An element the owner moved on the page, to be moved in the code. */
 export type ElementMove = z.infer<typeof moveSchema>
+
+export const elementActionSchema = moveSchema.pick({ id: true, files: true }).extend({
+  action: z.enum(["copy", "remove"]),
+  element: markedSchema,
+})
+/** An element of the page to be copied or removed in the code. */
+export type ElementAction = z.infer<typeof elementActionSchema>
