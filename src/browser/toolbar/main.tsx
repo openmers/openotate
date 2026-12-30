@@ -19,6 +19,7 @@ import { $language } from "./stores/language.ts"
 import { connectLibrary } from "./stores/library.ts"
 import { connectMoves } from "./stores/moving.ts"
 import { connectNotes } from "./stores/notes.ts"
+import { connectSetup } from "./stores/setup.ts"
 import { connectTheme } from "./stores/theme.ts"
 import { Toolbar } from "./Toolbar.tsx"
 
@@ -53,6 +54,8 @@ export default defineToolbarApp({
     connectFiles(server)
     connectLibrary(server)
     connectMoves(server)
+    // Before the notes, which say hello to the dev server.
+    connectSetup(server)
     connectNotes(server)
     connectReloads(server)
     connectTheme(server)

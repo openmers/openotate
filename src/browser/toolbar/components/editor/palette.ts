@@ -46,6 +46,7 @@ import {
   UserRoundIcon,
 } from "lucide-react"
 import type { Library } from "../../../../shared/library.ts"
+import { matches } from "../../../../shared/setup.ts"
 
 export const groups = [
   "blocks",
@@ -139,14 +140,26 @@ export const isInstalled = (library: Library, name: string, files: readonly stri
  * The files of the components the site has itself, by name. What a library put in `ui` is not among
  * them; something else in there is.
  */
-export const ownComponents = (files: readonly string[]): { name: string; file: string }[] =>
-  files
-    .filter((file) => {
-      if (!/^src\/components\/.+\.(astro|[jt]sx)$/.test(file)) return false
-      if (/\.(test|spec|stories)\.\w+$/.test(file)) return false
+export const ownComponents = (files: readonly string[]): OwnComponent[] =>
+  componentsIn(
+    "src/components/**",
+    files.filter((file) => {
       const [, part = ""] = /\/ui\/([^/.]+)/.exec(file) ?? []
       return !Object.hasOwn(known, part)
-    })
+    }),
+  )
+
+export type OwnComponent = { name: string; file: string }
+
+/** The files with a component that `pattern` matches, by name. */
+export const componentsIn = (pattern: string, files: readonly string[]): OwnComponent[] =>
+  files
+    .filter(
+      (file) =>
+        matches(pattern, file) &&
+        /\.(astro|[jt]sx)$/.test(file) &&
+        !/\.(test|spec|stories)\.\w+$/.test(file),
+    )
     .map((file) => ({ name: file.replace(/(\/index)?\.\w+$/, "").replace(/^.*\//, ""), file }))
     .sort((a, b) => a.name.localeCompare(b.name))
 

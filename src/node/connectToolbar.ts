@@ -1,4 +1,3 @@
-import type { Library } from "../shared/library.ts"
 import type { ElementAction, ElementMove } from "../shared/move.ts"
 import type { NewNote, Note } from "../shared/note.ts"
 import {
@@ -9,6 +8,7 @@ import {
   type ToToolbar,
   toServerSchemas,
 } from "../shared/protocol.ts"
+import type { Setup } from "../shared/setup.ts"
 import type { ThemeVariable, VariableEdit } from "../shared/theme.ts"
 import type { ChangeLog } from "./changes/ChangeLog.ts"
 import type { ClaudeWorker } from "./claude/claudeWorker.ts"
@@ -35,7 +35,7 @@ export function connectToolbar(
   installer: Installer,
   log: ChangeLog,
   undo: (id: string) => void,
-  preset: Library | null,
+  setup: Setup,
   files: { list: () => string[]; show: (file: string) => Promise<ShownFile> },
   theme: { read: () => ThemeVariable[]; edit: (edit: VariableEdit) => void },
 ): void {
@@ -55,6 +55,7 @@ export function connectToolbar(
     })
 
   on("openotate:hello", () => {
+    send("openotate:setup", setup)
     sendNotes()
     sendClaude()
     sendChanges()
@@ -76,11 +77,9 @@ export function connectToolbar(
   on("openotate:undo", ({ id }) => undo(id))
   on("openotate:files", () => send("openotate:files", { files: files.list() }))
   on("openotate:show", async ({ file }) => send("openotate:shown", await files.show(file)))
-  on("openotate:components", async ({ library: chosen }) => {
-    const library = chosen ?? preset
-    const names = library ? await componentNames(library) : []
-    send("openotate:components", { library, names })
-  })
+  on("openotate:components", async ({ library }) =>
+    send("openotate:components", { library, names: await componentNames(library) }),
+  )
   on("openotate:theme", () => send("openotate:theme", { variables: theme.read() }))
   on("openotate:setVariable", (edit) => theme.edit(edit))
   store.onChange(sendNotes)

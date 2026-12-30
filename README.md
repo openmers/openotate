@@ -61,6 +61,66 @@ openotate({ components: "bejamas" }) // or "shadcn"
 
 ⏸ in the panel stops CSS animations and videos. The copy button gives the open notes as text for an agent without MCP. A click on a source line shows the file at that line, with the other files of the site beside it; from there it opens in your editor. Drag the panel by its title bar to move it.
 
+## Make the editor your own
+
+All of it is set in the Astro config. What stands at the top is for every page; an entry in `editors` is for its `pages` and changes only what it names.
+
+```js
+openotate({
+  components: ["site", "shadcn"],
+  editors: [
+    {
+      name: "Email",
+      pages: "/emails/**",
+      components: [
+        { title: "Our email parts", files: "src/components/email/**" },
+        {
+          title: "React Email",
+          items: [
+            {
+              name: "Button",
+              from: "@react-email/components",
+              page: "https://react.email/docs/components/button",
+            },
+          ],
+        },
+      ],
+      side: ["components", "Templates", "notes"],
+      topBar: false,
+      clicks: ["note"],
+    },
+  ],
+  panels: [{ name: "Templates", entrypoint: "./src/editor/templates.ts" }],
+})
+```
+
+| Option       | What it takes                                                                                                                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components` | `"bejamas"` or `"shadcn"` as the first choice, or a list of all there is: `"site"`, `"bejamas"`, `"shadcn"` and groups of your own with `files` or `items`. Files a group names are shown only in the editors that have the group |
+| `side`       | the parts beside the site, in this order: `components`, `layers`, `notes`, `pages`, `theme`, `changes`, `settings` and the names of your panels                                                                                   |
+| `topBar`     | `false`, or some of `page`, `clicks`, `sizes`                                                                                                                                                                                     |
+| `clicks`     | some of `note`, `text`, `try`; without buttons for them in the bar the first one counts                                                                                                                                           |
+| `panels`     | parts of your own: a name, an optional `icon` as `<svg>` code, and a file or a module of a package                                                                                                                                |
+
+A panel gets a place to fill and the site. It can use any framework; return a function to clean up:
+
+```ts
+// src/editor/templates.ts
+import type { EditorPanel } from "openotate"
+
+const panel: EditorPanel = (place, site) => {
+  const button = document.createElement("button")
+  button.textContent = "Start from the invoice"
+  button.onclick = () => site.addNote("Use the invoice template")
+  place.append(button)
+}
+export default panel
+```
+
+`site.document()` is the open page and `site.onPage(listener)` tells which one it is. The panel is in a shadow root, so the styles of your site do not reach it: use inline styles, or put a `<style>` in `place`. After a change in a panel, load the editor again.
+
+Without a bar, close the editor with the Openotate button of the dev toolbar, or turn it off in `settings`. Keep `notes` if agents may ask to install something, as you agree there.
+
 ## What the agent gets
 
 |           |                                                                                                        |

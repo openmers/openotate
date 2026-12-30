@@ -22,7 +22,7 @@ export function SiteFrame({ size, onRoom }: Props) {
     [onRoom],
   )
   return (
-    <div className="min-h-0 min-w-0 rounded-ss-lg bg-canvas p-3">
+    <div className="min-w-0 flex-1 rounded-ss-lg bg-canvas p-3">
       <div ref={watchRoom} dir="ltr" className="flex size-full justify-center overflow-hidden">
         <div style={{ width: size ? size.width * size.scale : 0 }} className="h-full shrink-0">
           <iframe

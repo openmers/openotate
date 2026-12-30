@@ -18,11 +18,14 @@ import { mcpMiddleware } from "./node/mcp/mcpMiddleware.ts"
 import { copyOrRemove } from "./node/move/copyOrRemove.ts"
 import { moveElement } from "./node/move/moveElement.ts"
 import { openFile } from "./node/openFile.ts"
+import { checkOptions, setupOf } from "./node/setup/readOptions.ts"
 import { stampPlugin } from "./node/stampPlugin.ts"
 import { NoteStore } from "./node/store/NoteStore.ts"
 import { editVariable, themeVariables } from "./node/theme/themeVariables.ts"
-import type { Library } from "./shared/library.ts"
 import { mcpPath } from "./shared/protocol.ts"
+import type { Options } from "./shared/setup.ts"
+
+export type { EditorPanel, EditorSite, Options } from "./shared/setup.ts"
 
 const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14l4-4h4"/><path d="m13 13 8 3-3.5 1.5L16 21z"/></svg>`
 
@@ -30,16 +33,12 @@ const urlOf = (port: number) => `http://localhost:${port}${mcpPath}`
 
 const contentConfig = /(^|\/)content(\.config|\/config)\.[cm]?[jt]s$/
 
-export type Options = {
-  /** The library the editor takes its components from; without it the editor asks. */
-  components?: Library
-}
-
 /**
  * Lets you leave notes on elements of the dev site and gives them to a coding agent over MCP, with
  * the source line of each element. Adds nothing to a build.
  */
-export default function openotate({ components }: Options = {}): AstroIntegration {
+export default function openotate(options: Options = {}): AstroIntegration {
+  const checked = checkOptions(options)
   let root = ""
   let srcDir = ""
   let outDir = ""
@@ -118,7 +117,7 @@ export default function openotate({ components }: Options = {}): AstroIntegratio
           installs,
           log,
           (id) => agent.asOwner(() => log.undo(id)),
-          components ?? null,
+          setupOf(checked, root, server.config.base),
           {
             list: () => listFiles(root, outDir),
             show: (file) => showFile(root, outDir, file),

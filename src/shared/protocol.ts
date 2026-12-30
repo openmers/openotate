@@ -4,6 +4,7 @@ import type { Change } from "./change.ts"
 import { type Library, libraries } from "./library.ts"
 import { type ElementAction, type ElementMove, elementActionSchema, moveSchema } from "./move.ts"
 import { type NewNote, type Note, newNoteSchema } from "./note.ts"
+import type { Setup } from "./setup.ts"
 import { type ThemeVariable, type VariableEdit, variableEditSchema } from "./theme.ts"
 
 /** Where the agent connects, on the Astro dev server. */
@@ -58,8 +59,7 @@ export type ToServer = {
   "openotate:undo": { id: string }
   "openotate:files": Record<string, never>
   "openotate:show": { file: string }
-  /** `null` asks for the library the site is set up with. */
-  "openotate:components": { library: Library | null }
+  "openotate:components": { library: Library }
   "openotate:theme": Record<string, never>
   "openotate:setVariable": VariableEdit
 }
@@ -73,7 +73,8 @@ export type ToToolbar = {
   "openotate:changes": { changes: readonly Change[] }
   "openotate:files": { files: string[] }
   "openotate:shown": ShownFile
-  "openotate:components": { library: Library | null; names: string[] }
+  "openotate:setup": Setup
+  "openotate:components": { library: Library; names: string[] }
   "openotate:theme": { variables: ThemeVariable[] }
 }
 
@@ -96,7 +97,7 @@ export const toServerSchemas: { [K in keyof ToServer]: z.ZodType<ToServer[K]> } 
   "openotate:undo": z.object({ id: z.string() }),
   "openotate:files": z.object({}),
   "openotate:show": z.object({ file: z.string() }),
-  "openotate:components": z.object({ library: z.enum(libraries).nullable() }),
+  "openotate:components": z.object({ library: z.enum(libraries) }),
   "openotate:theme": z.object({}),
   "openotate:setVariable": variableEditSchema,
 }

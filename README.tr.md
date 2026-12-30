@@ -59,6 +59,66 @@ openotate({ components: "bejamas" }) // ya da "shadcn"
 
 Paneldeki ⏸ CSS animasyonlarını ve videoları durdurur. Kopyala düğmesi, açık notları MCP kullanmayan ajanlar için metin olarak kopyalar. Kaynak satırına tıklayınca dosya o satırda açılır, yanında sitenin öbür dosyaları durur; oradan editöründe de açabilirsin. Paneli başlığından sürükleyip taşıyabilirsin.
 
+## Editörü kendine göre kur
+
+Hepsi Astro config'inde ayarlanır. En üstte yazdıkların bütün sayfalar için geçerlidir. `editors` içindeki bir editör yalnız kendi `pages` sayfalarında açılır ve yalnız yazdığın ayarları değiştirir.
+
+```js
+openotate({
+  components: ["site", "shadcn"],
+  editors: [
+    {
+      name: "Email",
+      pages: "/emails/**",
+      components: [
+        { title: "E-posta parçalarımız", files: "src/components/email/**" },
+        {
+          title: "React Email",
+          items: [
+            {
+              name: "Button",
+              from: "@react-email/components",
+              page: "https://react.email/docs/components/button",
+            },
+          ],
+        },
+      ],
+      side: ["components", "Şablonlar", "notes"],
+      topBar: false,
+      clicks: ["note"],
+    },
+  ],
+  panels: [{ name: "Şablonlar", entrypoint: "./src/editor/templates.ts" }],
+})
+```
+
+| Ayar         | Ne alır?                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `components` | İlk seçim olarak `"bejamas"` ya da `"shadcn"`; ya da tam liste: `"site"`, `"bejamas"`, `"shadcn"` ve `files` veya `items` içeren kendi grupların. Bir grubun dosyaları yalnız o grubu kullanan editörlerde görünür |
+| `side`       | Sitenin yanındaki bölümler, yazdığın sırayla: `components`, `layers`, `notes`, `pages`, `theme`, `changes`, `settings` ve kendi panellerinin adları                                                                |
+| `topBar`     | `false` ya da `page`, `clicks`, `sizes` içinden istediklerin                                                                                                                                                       |
+| `clicks`     | `note`, `text`, `try` içinden istediklerin; üst çubukta düğmeleri yoksa ilki geçerli olur                                                                                                                          |
+| `panels`     | Kendi bölümlerin: ad, istersen `<svg>` kodu olarak `icon`, bir dosya ya da paket modülü                                                                                                                            |
+
+Panele dolduracağı bir alan ve site verilir. İstediğin framework'ü kullanabilirsin; temizlik gerekiyorsa bir fonksiyon döndür:
+
+```ts
+// src/editor/templates.ts
+import type { EditorPanel } from "openotate"
+
+const panel: EditorPanel = (place, site) => {
+  const button = document.createElement("button")
+  button.textContent = "Fatura şablonuyla başla"
+  button.onclick = () => site.addNote("Fatura şablonunu kullan")
+  place.append(button)
+}
+export default panel
+```
+
+`site.document()` açık sayfayı verir, `site.onPage(listener)` hangi sayfanın açık olduğunu bildirir. Panel shadow root içinde durur, sitenin stilleri ona ulaşmaz: satır içi stil kullan ya da `place` içine `<style>` koy. Panelin kodunu değiştirince editörü yenile.
+
+Üst çubuk yoksa editörü dev toolbar'daki Openotate düğmesiyle ya da `settings` bölümünden kapatırsın. Ajanlar kurulum isteyebilecekse `notes` kalsın, onayı orada verirsin.
+
 ## Ajan ne alır?
 
 |          |                                                                                                     |

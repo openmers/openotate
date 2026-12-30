@@ -1,4 +1,5 @@
 import { type Library, libraryNames, pageOf } from "../../../shared/library.ts"
+import type { PackageComponent } from "../../../shared/setup.ts"
 import { $drop } from "../stores/drop.ts"
 import { role } from "../stores/editor.ts"
 import { texts } from "../stores/language.ts"
@@ -13,8 +14,9 @@ import { isToolbar } from "./pageElement.ts"
 
 const componentType = "application/x-openotate-component"
 const elementType = "application/x-openotate-element"
-/** Of a library, or of the site itself. */
-export type DraggedComponent = { library: Library; name: string } | { file: string }
+/** Of a library, of the site itself, or of a package the site's config names. */
+export type DraggedComponent =
+  { library: Library; name: string } | { file: string } | PackageComponent
 
 export function dragComponent(event: DragEvent, component: DraggedComponent): void {
   const { dataTransfer } = event
@@ -117,10 +119,7 @@ export function acceptDrops(): void {
 }
 
 function addComponent(component: DraggedComponent, { element, where }: DropPlace): void {
-  const comment =
-    "file" in component
-      ? texts().putOwn[where](component.file)
-      : `${texts().put[where](component.name, libraryNames[component.library])}\n${pageOf(component.library, component.name)}`
+  const comment = commentFor(component, where)
   addNote({
     page: currentPage(),
     viewport: `${innerWidth}x${innerHeight}`,
@@ -130,4 +129,16 @@ function addComponent(component: DraggedComponent, { element, where }: DropPlace
     targets: [describeElement(element)],
   })
   $view.set("notes")
+}
+
+function commentFor(component: DraggedComponent, where: DropPlace["where"]): string {
+  const { put, putOwn } = texts()
+  if ("file" in component) return putOwn[where](component.file)
+  const { name } = component
+  if ("library" in component) {
+    const { library } = component
+    return `${put[where](name, libraryNames[library])}\n${pageOf(library, name)}`
+  }
+  const { from, page, help } = component
+  return [put[where](name, from), page, help].filter(Boolean).join("\n")
 }
