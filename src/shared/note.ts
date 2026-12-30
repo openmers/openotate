@@ -146,3 +146,7 @@ export const noteSchema: z.ZodType<Note> = z.object({
     .nullable()
     .default(null),
 })
+
+/** Whether an agent took the note and did not hand it back yet. */
+export const isInWork = ({ status, waitingFor }: Note): boolean =>
+  status === "acknowledged" && waitingFor !== "owner"

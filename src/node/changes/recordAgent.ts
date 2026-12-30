@@ -1,4 +1,4 @@
-import type { Note } from "../../shared/note.ts"
+import { isInWork, type Note } from "../../shared/note.ts"
 import type { NoteStore } from "../store/NoteStore.ts"
 import type { ChangeLog } from "./ChangeLog.ts"
 
@@ -20,8 +20,7 @@ export function recordAgent(
   log: ChangeLog,
   readSite: () => Map<string, string>,
 ): AgentRecorder {
-  const inWork = () =>
-    store.list().filter((note) => note.status === "acknowledged" && note.waitingFor !== "owner")
+  const inWork = () => store.list().filter(isInWork)
   let working: readonly Note[] = inWork()
   let site: ReadonlyMap<string, string> | null = working.length > 0 ? readSite() : null
 
